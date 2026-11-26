@@ -4,41 +4,57 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertCircle, CircleCheck, PenLine, ArrowRight, LayoutGrid, Database } from "lucide-react";
 import { useState } from "react";
+import type { FinancialModelInput } from "@/types";
 
 export interface Concept {
 	Name: string
 	Id: string
-	Params: { [ParamName: string]: ConceptParam }
+	Input: FinancialModelInput
 }
 
-export interface ConceptParam {
-	Value: any
-	Unit: string
+const mapper: {[x: string]: string} = {
+	["residentialSaleArea"]: "Площадь жилой застройки",
+	["commercialSaleArea"]: "Площадь коммерческой застройки",
+	["parkingSaleSpaces"]: "Парковочные места",
 }
 
 export function InitialData() {
 	const mock: Concept[] = [
-		{ Name: "Жилой квартал", Id: "01", Params: {
-			["Продаваемая жилая площадь"]: {Value: 1000, Unit: "м²"},
-			["Продаваемая коммерческая площадь"]: {Value: 200, Unit: "м²"},
-			["Машино-места"]: {Value: 20, Unit: "шт."},
-			["Количество жителей"]: {Value: 40, Unit: "чел."},
-			["Количество зданий"]: {Value: 2, Unit: "шт."},
-			["Максимальная этажность"]: {Value: 5, Unit: "эт."},
-			["Социальные площадки"]: {Value: 150, Unit: "м²"},
-			["Места в детских садах"]: {Value: 0, Unit: "мест"},
-			["Места в школах"]: {Value: 0, Unit: "мест"},
+		{ Name: "Жилой квартал", Id: "01", Input: {
+			quantities: {
+				residentialSaleArea: 1000,
+				residentialConstructionArea: undefined,
+				commercialSaleArea: 200,
+				commercialConstructionArea: undefined,
+				parkingSaleSpaces: 20,
+				parkingConstructionSpaces: undefined
+			},
+			assumptions: undefined,
+			schedule: undefined
+			// ["Количество жителей"]: {Value: 40, Unit: "чел."},
+			// ["Количество зданий"]: {Value: 2, Unit: "шт."},
+			// ["Максимальная этажность"]: {Value: 5, Unit: "эт."},
+			// ["Социальные площадки"]: {Value: 150, Unit: "м²"},
+			// ["Места в детских садах"]: {Value: 0, Unit: "мест"},
+			// ["Места в школах"]: {Value: 0, Unit: "мест"},
 		}},
-		{ Name: "Коммерческий фронт", Id: "02", Params: {
-			["Продаваемая жилая площадь"]: {Value: 750, Unit: "м²"},
-			["Продаваемая коммерческая площадь"]: {Value: 450, Unit: "м²"},
-			["Машино-места"]: {Value: 20, Unit: "шт."},
-			["Количество жителей"]: {Value: 40, Unit: "чел."},
-			["Количество зданий"]: {Value: 2, Unit: "шт."},
-			["Максимальная этажность"]: {Value: 5, Unit: "эт."},
-			["Социальные площадки"]: {Value: 150, Unit: "м²"},
-			["Места в детских садах"]: {Value: 0, Unit: "мест"},
-			["Места в школах"]: {Value: 0, Unit: "мест"},
+		{ Name: "Коммерческий фронт", Id: "02", Input: {
+			quantities: {
+				residentialSaleArea: 750,
+				residentialConstructionArea: undefined,
+				commercialSaleArea: 450,
+				commercialConstructionArea: undefined,
+				parkingSaleSpaces: 20,
+				parkingConstructionSpaces: undefined
+			},
+			assumptions: undefined,
+			schedule: undefined
+			// ["Количество жителей"]: {Value: 40, Unit: "чел."},
+			// ["Количество зданий"]: {Value: 2, Unit: "шт."},
+			// ["Максимальная этажность"]: {Value: 5, Unit: "эт."},
+			// ["Социальные площадки"]: {Value: 150, Unit: "м²"},
+			// ["Места в детских садах"]: {Value: 0, Unit: "мест"},
+			// ["Места в школах"]: {Value: 0, Unit: "мест"},
 		}},
 	];
 
@@ -48,9 +64,9 @@ export function InitialData() {
 	const [constructionAreaSwitchState, setSwitchState] = useState("coefficient")
 
 	const [resultResidentialConstructionArea, setRRCA] =
-		useState(currentConcept?.Params["Продаваемая жилая площадь"]?.Value)
+		useState(currentConcept?.Input.quantities.residentialSaleArea)
 	const [resultCommertialConstructionArea, setRCCA] =
-		useState(currentConcept?.Params["Продаваемая коммерческая площадь"]?.Value)
+		useState(currentConcept?.Input.quantities.commercialSaleArea)
 
 	async function onToParamsButtonClicked() {
 		const fd = new FormData()
@@ -171,13 +187,23 @@ export function InitialData() {
                 <div className="text-right">Значение</div>
                 <div className="text-right w-16">Ед.</div>
               </div>
-              { Object.entries(currentConcept!.Params).map(([k, v], i) => (
-                <div key={i} className="grid grid-cols-3 py-3 border-b border-zinc-800/50 text-zinc-300">
-                  <div>{k}</div>
-                  <div className="text-right">{v.Value}</div>
-                  <div className="text-right w-16 text-zinc-500">{v.Unit}</div>
-                </div>
-              ))}
+              { Object.entries(currentConcept!.Input.quantities)
+								.concat(Object.entries(currentConcept!.Input.assumptions ?? []))
+								.concat(Object.entries(currentConcept!.Input.schedule ?? []))
+								.map(([k, v], i) => {
+									if (mapper[k]) {
+										return [mapper[k], v]
+									}
+
+									return [k, v]
+								})
+								.map(([k, v], i) => (
+									<div key={i} className="grid grid-cols-3 py-3 border-b border-zinc-800/50 text-zinc-300">
+										<div>{k}</div>
+										<div className="text-right">{v}</div>
+										{/* <div className="text-right w-16 text-zinc-500">{v.Unit}</div> */}
+									</div>
+								))}
             </div>
           </CardContent>
         </Card>
@@ -233,7 +259,7 @@ export function InitialData() {
                 <div className="relative">
                   <Input type="number" onChange={(ev) => {
 										if (constructionAreaSwitchState.toLowerCase() === "coefficient") {
-											setRRCA(currentConcept!.Params["Продаваемая жилая площадь"]?.Value * ev.target.valueAsNumber)
+											setRRCA(currentConcept!.Input.quantities.residentialSaleArea * ev.target.valueAsNumber)
 										} else {
 											setRRCA(ev.target.valueAsNumber)
 										}
@@ -245,7 +271,7 @@ export function InitialData() {
                   <span className="text-zinc-400">Строительная жилая площадь</span>
                   <span className="text-zinc-100 font-medium">
 										{resultResidentialConstructionArea}
-										{currentConcept!.Params["Продаваемая жилая площадь"]?.Unit}
+										{"кв. м."}
 									</span>
                 </div>
               </div>
@@ -255,7 +281,7 @@ export function InitialData() {
                 <div className="relative">
                   <Input type="number" onChange={(ev) => {
 										if (constructionAreaSwitchState.toLowerCase() === "coefficient") {
-											setRCCA(currentConcept!.Params["Продаваемая коммерческая площадь"]?.Value * ev.target.valueAsNumber)
+											setRCCA(currentConcept!.Input.quantities.commercialSaleArea * ev.target.valueAsNumber)
 										} else {
 											setRCCA(ev.target.valueAsNumber)
 										}
@@ -267,7 +293,7 @@ export function InitialData() {
                   <span className="text-zinc-400">Строительная коммерческая площадь</span>
                   <span className="text-zinc-100 font-medium">
 										{resultCommertialConstructionArea}
-										{currentConcept!.Params["Продаваемая коммерческая площадь"]?.Unit}
+										{"кв. м."}
 									</span>
                 </div>
               </div>
