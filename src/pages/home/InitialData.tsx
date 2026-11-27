@@ -218,11 +218,11 @@ export function InitialData() {
 						{/* Вынести в отдельный тип данных и добавить switch */}
             <CardContent className="space-y-6">
 							{/* Switch */}
-              <div className="flex bg-zinc-900 p-1 rounded-lg">
+              <div className="flex gap-x-1.5 bg-zinc-900 p-1 rounded-lg">
                 <Button className={`
 									flex-1
 									text-sm
-									py-1.5
+									p-1.5
 									bg-zinc-800
 									hover:bg-orange-700
 									${constructionAreaSwitchState.toLowerCase() === "coefficient" ? "bg-orange-500" : ""}
@@ -238,7 +238,7 @@ export function InitialData() {
                 <Button className={`
 									flex-1
 									text-sm
-									py-1.5
+									p-1.5
 									bg-zinc-800
 									hover:bg-orange-700
 									${constructionAreaSwitchState.toLowerCase() === "manual" ? "bg-orange-500" : ""}
