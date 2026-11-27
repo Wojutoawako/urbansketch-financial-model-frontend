@@ -8,21 +8,21 @@
 
 **1. Клонируйте репозиторий**
 
-	```bash
-	git clone https://github.com/Wojutoawako/urbansketch-financial-model-frontend.git
-	```
+```bash
+git clone https://github.com/Wojutoawako/urbansketch-financial-model-frontend.git
+```
 
 **2. Установите зависимости**  
-	Перейдите в папку склонированного репозитория
+Перейдите в папку склонированного репозитория
 
-	```bash
-	bun install
-	```
+```bash
+bun install
+```
 
 **3. Запустите dev-версию**
 
-	```bash
-	bun run dev
-	```
+```bash
+bun run dev
+```
 
 Готово! Версия для разработки по умолчанию разворачивается на [localhost:8080](http://localhost:8080)
