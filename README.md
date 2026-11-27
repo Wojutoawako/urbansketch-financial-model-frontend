@@ -1,21 +1,28 @@
-# bun-react-tailwind-shadcn-template
+# Urbansketch-finmodel (Web)
 
-To install dependencies:
+## Установка и запуск
+**0. Установите среду выполнения и управления пакетами JavaScript**
+
+>	Данное приложение использует Bun для управления зависимостями.  
+>	Чтобы узнать, как установить Bun, посетите [официальный сайт](https://bun.com/docs/installation#installation).
+
+**1. Клонируйте репозиторий**
+
+```bash
+git clone https://github.com/Wojutoawako/urbansketch-financial-model-frontend.git
+```
+
+**2. Установите зависимости**  
+Перейдите в папку склонированного репозитория
 
 ```bash
 bun install
 ```
 
-To start a development server:
+**3. Запустите dev-версию**
 
 ```bash
-bun dev
+bun run dev
 ```
 
-To run for production:
-
-```bash
-bun start
-```
-
-This project was created using `bun init` in bun v1.4.2. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+Готово! Версия для разработки по умолчанию разворачивается на [localhost:8080](http://localhost:8080)
