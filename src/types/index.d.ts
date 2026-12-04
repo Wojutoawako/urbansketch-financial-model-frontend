@@ -1,50 +1,22 @@
-export interface FinancialModelInput {
-	quantities: Quantites
-	assumptions: Assumptions | undefined
-	schedule: Schedule | undefined
-}
+import { FinancialModelInputCodec, ZodAdditionalCost, ZodAssumptions, ZodFinancialModelInput, ZodPeriod, ZodQuantites, ZodSchedule } from "@/types/zod";
+import { input } from "zod/v4-mini";
 
-export interface Quantites {
-	residentialSaleArea: number
-	residentialConstructionArea: number | undefined
-	commercialSaleArea: number
-	commercialConstructionArea: number | undefined
-	parkingSaleSpaces: number
-	parkingConstructionSpaces: number | undefined
-}
+export declare type FinancialModelInput = input<typeof ZodFinancialModelInput>
 
-export interface Assumptions {
-	currency: string | Currency
-	residentialConstructionCostPerSqm: number
-	commercialConstructionCostPerSqm: number
-	parkingConstructionCostPerSpace: number
-	residentialSalePricePerSqm: number
-	commercialSalePricePerSqm: number
-	parkingSalePricePerSpace: number
-	landCost: number
-	additionalCosts: AdditionalCost[]
-}
+export declare type Quantites = input<typeof ZodQuantites>
 
-export interface Schedule {
-	periodType: string | PeriodType
-	periods: Period[]
-}
+export declare type Assumptions = input<typeof ZodAssumptions>
 
-export enum Currency {
+export declare type Schedule = input<typeof ZodSchedule>
+
+export declare type AdditionalCost = input<typeof ZodAdditionalCost>
+
+export declare type Period = input<typeof ZodPeriod>
+
+export declare enum Currency {
 	RUB
 }
 
-export enum PeriodType {
+export declare enum PeriodType {
 	year
-}
-
-export interface AdditionalCost {
-	name: string
-	amount: number
-}
-
-export interface Period {
-	year: number
-	costShare: number
-	revenueShare: number
 }
