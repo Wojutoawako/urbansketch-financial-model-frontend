@@ -2,90 +2,51 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertCircle, CircleCheck, PenLine, ArrowRight, LayoutGrid, Database } from "lucide-react";
-import { useState } from "react";
-import type { FinancialModelInput } from "@/types";
-
-export interface Concept {
-	Name: string
-	Id: string
-	Input: FinancialModelInput
-}
-
-const mapper: {[x: string]: string} = {
-	["residentialSaleArea"]: "Площадь жилой застройки",
-	["commercialSaleArea"]: "Площадь коммерческой застройки",
-	["parkingSaleSpaces"]: "Парковочные места",
-}
+import { CircleCheck, PenLine, ArrowRight, LayoutGrid, Database, CircleAlert } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ZodQuantites } from "@/types/zod";
+import { useMockData, useSharedModel } from "../Startup";
+import { useNavigate } from "react-router";
 
 export function InitialData() {
-	const mock: Concept[] = [
-		{ Name: "Жилой квартал", Id: "01", Input: {
-			quantities: {
-				residentialSaleArea: 1000,
-				residentialConstructionArea: undefined,
-				commercialSaleArea: 200,
-				commercialConstructionArea: undefined,
-				parkingSaleSpaces: 20,
-				parkingConstructionSpaces: undefined
-			},
-			assumptions: undefined,
-			schedule: undefined
-			// ["Количество жителей"]: {Value: 40, Unit: "чел."},
-			// ["Количество зданий"]: {Value: 2, Unit: "шт."},
-			// ["Максимальная этажность"]: {Value: 5, Unit: "эт."},
-			// ["Социальные площадки"]: {Value: 150, Unit: "м²"},
-			// ["Места в детских садах"]: {Value: 0, Unit: "мест"},
-			// ["Места в школах"]: {Value: 0, Unit: "мест"},
-		}},
-		{ Name: "Коммерческий фронт", Id: "02", Input: {
-			quantities: {
-				residentialSaleArea: 750,
-				residentialConstructionArea: undefined,
-				commercialSaleArea: 450,
-				commercialConstructionArea: undefined,
-				parkingSaleSpaces: 20,
-				parkingConstructionSpaces: undefined
-			},
-			assumptions: undefined,
-			schedule: undefined
-			// ["Количество жителей"]: {Value: 40, Unit: "чел."},
-			// ["Количество зданий"]: {Value: 2, Unit: "шт."},
-			// ["Максимальная этажность"]: {Value: 5, Unit: "эт."},
-			// ["Социальные площадки"]: {Value: 150, Unit: "м²"},
-			// ["Места в детских садах"]: {Value: 0, Unit: "мест"},
-			// ["Места в школах"]: {Value: 0, Unit: "мест"},
-		}},
-	];
+	const mock = useMockData()
+	const nav = useNavigate()
 
-	const [conceptId, setConceptId] = useState("01")
-	const currentConcept = mock.find(el => el.Id === conceptId)
+	const data = useSharedModel()
 
-	const [constructionAreaSwitchState, setSwitchState] = useState("coefficient")
+	const [conceptId, setConceptId] = useState(mock[0]?.Id)
+	// const currentConcept = mock.find(el => el.Id === conceptId)
 
-	const [resultResidentialConstructionArea, setRRCA] =
-		useState(currentConcept?.Input.quantities.residentialSaleArea)
-	const [resultCommertialConstructionArea, setRCCA] =
-		useState(currentConcept?.Input.quantities.commercialSaleArea)
+	const currentConcept = data
 
-	async function onToParamsButtonClicked() {
-		const fd = new FormData()
-		const json = JSON.stringify({
-			residentialSaleableArea: 233,
-			residentialConstructionArea: 233,
-			commercialSaleableArea: 233,
-			commercialConstructionArea: 233,
-			parkingSpaces: 233,
-			parkingConstructionSpaces: 233,
-		})
+	const [switchState, setSwitchState] = useState("coefficient")
 
-		const file = new File([json], "file.json")
-		fd.append("file", file)
+	const [residentialConstructionArea, setResidentialConstructionArea] =
+		useState<number | undefined>(undefined)
+	const [commercialConstructionArea, setCommercialConstructionArea] =
+		useState<number | undefined>(undefined)
 
-		const resp = await fetch("http://localhost:5207/api/tep/import", {
-			method: "POST",
-			body: fd,
-		})
+	const hideConstructionArea = useMemo(() => {
+		return currentConcept.quantities.commercialConstructionArea > 0 || currentConcept.quantities.residentialConstructionArea > 0
+	}, [currentConcept.quantities.commercialConstructionArea, currentConcept.quantities.residentialConstructionArea])
+
+	useEffect(() => {
+		if (!hideConstructionArea) {
+			data.quantities.residentialConstructionArea = residentialConstructionArea ?? 0
+			data.quantities.commercialConstructionArea = commercialConstructionArea ?? 0
+		}
+	}, [residentialConstructionArea, commercialConstructionArea])
+
+	function onToParamsButtonClicked() {
+		const validation = ZodQuantites.safeParse(data.quantities)
+
+		if (validation.success) {
+			console.log(validation.data)
+		}
+	}
+
+	function onChangeConceptClicked() {
+		nav("/")
 	}
 
   return (
@@ -159,14 +120,19 @@ export function InitialData() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="flex flex-wrap gap-6">
 				{/* Показатели */}
-        <Card className="lg:col-span-2 bg-zinc-950 border-zinc-800">
+        <Card className="lg:flex-2 bg-zinc-950 border-zinc-800">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-lg text-zinc-200">
 							Показатели концепции
 						</CardTitle>
-            <Button variant="ghost" size="sm" className="text-zinc-400 gap-2 hover:text-zinc-100">
+            <Button
+							variant="ghost"
+							size="sm"
+							className="text-zinc-400 gap-2 hover:text-zinc-100"
+							onClick={ onChangeConceptClicked }
+						>
               <PenLine className="w-4 h-4" />
 							Изменить ТЭП
             </Button>
@@ -187,30 +153,38 @@ export function InitialData() {
                 <div className="text-right">Значение</div>
                 <div className="text-right w-16">Ед.</div>
               </div>
-              { Object.entries(currentConcept!.Input.quantities)
-								.concat(Object.entries(currentConcept!.Input.assumptions ?? []))
-								.concat(Object.entries(currentConcept!.Input.schedule ?? []))
-								.map(([k, v], i) => {
-									if (mapper[k]) {
-										return [mapper[k], v]
-									}
+              {
+								Object.entries(currentConcept.quantities)
+									.map(([k, v], i) => {
+										const meta = Object.entries(ZodQuantites.shape).find(([n]) => n === k)![1].meta()!
 
-									return [k, v]
-								})
-								.map(([k, v], i) => (
-									<div key={i} className="grid grid-cols-3 py-3 border-b border-zinc-800/50 text-zinc-300">
-										<div>{k}</div>
-										<div className="text-right">{v}</div>
-										{/* <div className="text-right w-16 text-zinc-500">{v.Unit}</div> */}
-									</div>
-								))}
+										return (
+											<div key={i} className="grid grid-cols-3 py-3 border-b border-zinc-800/50 text-zinc-300">
+												<div>
+													{ meta.Name as string }
+												</div>
+												<div className="text-right">{v}</div>
+												<div className="text-right w-16 text-zinc-500">
+													{ meta.Unit as string }
+												</div>
+											</div>
+											)
+										}
+									)
+							}
             </div>
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
+        <div className="space-y-6 lg:flex-1">
 					{/* Строительные площади */}
-          <Card className="bg-zinc-950 border-zinc-800">
+          <Card className={`
+						bg-zinc-950
+						border-zinc-800
+						${hideConstructionArea ? "hidden" : ""}
+						lg:flex-1
+						`}
+					>
             <CardHeader>
               <CardTitle className="text-lg text-zinc-200">Строительные площади</CardTitle>
             </CardHeader>
@@ -224,14 +198,14 @@ export function InitialData() {
 									text-sm
 									p-1.5
 									bg-zinc-800
-									hover:bg-orange-700
-									${constructionAreaSwitchState.toLowerCase() === "coefficient" ? "bg-orange-500" : ""}
+									hover:bg-orange-500
+									${switchState.toLowerCase() === "coefficient" ? "bg-orange-700" : ""}
 									text-zinc-100
 									rounded-md
 									shadow-sm
 									`}
 									onClick={() => setSwitchState("coefficient")}
-									disabled={constructionAreaSwitchState.toLowerCase() === "coefficient"}
+									disabled={switchState.toLowerCase() === "coefficient"}
 								>
 									Через коэффициент
 								</Button>
@@ -240,38 +214,42 @@ export function InitialData() {
 									text-sm
 									p-1.5
 									bg-zinc-800
-									hover:bg-orange-700
-									${constructionAreaSwitchState.toLowerCase() === "manual" ? "bg-orange-500" : ""}
+									hover:bg-orange-500
+									${switchState.toLowerCase() === "manual" ? "bg-orange-700" : ""}
 									text-zinc-100
 									rounded-md
 									shadow-sm
 									`}
 									onClick={() => setSwitchState("manual")}
-									disabled={constructionAreaSwitchState.toLowerCase() === "manual"}
+									disabled={switchState.toLowerCase() === "manual"}
 								>
 									Вручную
 								</Button>
               </div>
 
-							{/* В отдельный тип данных */}
               <div className="space-y-2">
                 <label className="text-sm text-zinc-400">Коэффициент для жилья</label>
                 <div className="relative">
-                  <Input type="number" onChange={(ev) => {
-										if (constructionAreaSwitchState.toLowerCase() === "coefficient") {
-											setRRCA(currentConcept!.Input.quantities.residentialSaleArea * ev.target.valueAsNumber)
-										} else {
-											setRRCA(ev.target.valueAsNumber)
-										}
-									}}
-										defaultValue={0.0} className="bg-zinc-900 border-zinc-800 text-zinc-100" />
+                  <Input
+										type="number"
+										min={ZodQuantites.shape.residentialConstructionArea.minValue ?? 0}
+										onChange={(ev) => {
+											if (switchState.toLowerCase() === "coefficient") {
+												setResidentialConstructionArea(currentConcept.quantities.residentialSaleArea * ev.target.valueAsNumber)
+											} else {
+												setResidentialConstructionArea(ev.target.valueAsNumber)
+											}
+										}}
+										defaultValue={ 1.0 }
+										className="bg-zinc-900 border-zinc-800 text-zinc-100"
+									/>
                   <span className="absolute right-3 top-2 text-zinc-500 text-sm">x</span>
                 </div>
                 <div className="flex justify-between text-sm pt-2">
                   <span className="text-zinc-400">Строительная жилая площадь</span>
                   <span className="text-zinc-100 font-medium">
-										{resultResidentialConstructionArea}
-										{"кв. м."}
+										{residentialConstructionArea ?? currentConcept.quantities.residentialSaleArea}
+										{"м²"}
 									</span>
                 </div>
               </div>
@@ -279,21 +257,26 @@ export function InitialData() {
               <div className="space-y-2">
                 <label className="text-sm text-zinc-400">Коэффициент для коммерции</label>
                 <div className="relative">
-                  <Input type="number" onChange={(ev) => {
-										if (constructionAreaSwitchState.toLowerCase() === "coefficient") {
-											setRCCA(currentConcept!.Input.quantities.commercialSaleArea * ev.target.valueAsNumber)
-										} else {
-											setRCCA(ev.target.valueAsNumber)
-										}
-									}}
-										defaultValue={0.0} className="bg-zinc-900 border-zinc-800 text-zinc-100" />
+                  <Input
+										type="number"
+										min={ZodQuantites.shape.commercialConstructionArea.minValue ?? 0}
+										onChange={(ev) => {
+											if (switchState.toLowerCase() === "coefficient") {
+												setCommercialConstructionArea(currentConcept.quantities.commercialSaleArea * ev.target.valueAsNumber)
+											} else {
+												setCommercialConstructionArea(ev.target.valueAsNumber)
+											}
+										}}
+										defaultValue={1.0}
+										className="bg-zinc-900 border-zinc-800 text-zinc-100"
+									/>
                   <span className="absolute right-3 top-2 text-zinc-500 text-sm">x</span>
                 </div>
                 <div className="flex justify-between text-sm pt-2">
                   <span className="text-zinc-400">Строительная коммерческая площадь</span>
                   <span className="text-zinc-100 font-medium">
-										{resultCommertialConstructionArea}
-										{"кв. м."}
+										{commercialConstructionArea ?? currentConcept.quantities.commercialSaleArea}
+										{"м²"}
 									</span>
                 </div>
               </div>
@@ -303,38 +286,41 @@ export function InitialData() {
             </CardContent>
           </Card>
 
-					{/* Автоматический чекбокс для проверки условий */}
+					{/* Чекбокс для проверки условий */}
           <Card className="bg-zinc-900 border-zinc-800">
              <CardHeader>
               <CardTitle className="text-base text-zinc-200">Готовность к расчёту</CardTitle>
             </CardHeader>
+
             <CardContent className="space-y-3">
               <div className="flex items-center gap-2 text-sm text-zinc-300">
-								<CircleCheck className="w-4 h-4 text-green-300" />
+								{
+									data.quantities.commercialSaleArea > 0 && data.quantities.residentialSaleArea > 0
+									? <CircleCheck className="w-4 h-4 text-green-300" />
+									: <CircleAlert className="w-4 h-4 text-yellow-300" />
+								}
 								Жильё, коммерция и парковки
 							</div>
+
               <div className="flex items-center gap-2 text-sm text-zinc-300">
-								<CircleCheck className="w-4 h-4 text-green-300" />
+								{
+									data.quantities.commercialConstructionArea > 0 && data.quantities.residentialConstructionArea > 0
+									? <CircleCheck className="w-4 h-4 text-green-300" />
+									: <CircleAlert className="w-4 h-4 text-yellow-300" />
+								}
 								Строительные площади заданы
 							</div>
+
               <div className="flex items-center gap-2 text-sm text-zinc-300">
 								<CircleCheck className="w-4 h-4 text-green-300" />
 								Финансовые параметры доступны
 							</div>
+
               <p className="text-xs text-zinc-500 pt-2">
-								Первый вариант использует контрольный пример из ТЗ. Земля и прочие расходы вместе — 24 млн ₽.
+								Проверьте данные и убедитесь, что все значения правильны.
 							</p>
             </CardContent>
           </Card>
-
-					{/* Подсказка-предупреждение (можно использовать для гайдов) */}
-          <div className="bg-orange-950/20 border border-orange-900/50 p-4 rounded-lg flex gap-3">
-            <AlertCircle className="w-5 h-5 text-orange-500 shrink-0" />
-            <div className="text-sm">
-              <div className="font-medium text-orange-500 mb-1">Две разные площади</div>
-              <div className="text-zinc-400">Выручка зависит от продаваемой площади, а стоимость строительства — от строительной.</div>
-            </div>
-          </div>
         </div>
       </div>
 
