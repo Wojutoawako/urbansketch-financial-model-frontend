@@ -1,6 +1,6 @@
 import { Building2, Layers, SlidersHorizontal, LineChart, Columns } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { InitialData } from "@/pages/home/InitialData";
 import { FinancialParams } from "@/pages/home/FinancialParams";
 import { Results } from "@/pages/home/Results";
@@ -14,6 +14,17 @@ const navItems = [
   { id: "results", label: "Результаты", icon: LineChart, step: "03" },
   { id: "comparison", label: "Сравнение", icon: Columns, step: "04" },
 ];
+
+interface ActiveTab {
+	activeTab: string
+	switchTab: (to: string) => void
+}
+
+const ActiveTabContext = createContext<ActiveTab | undefined>(undefined)
+
+export function useActiveTab() {
+	return useContext(ActiveTabContext)
+}
 
 export function Sidebar() {
   const [activeTab, setActiveTab] = useState("initial");
@@ -63,7 +74,7 @@ export function Sidebar() {
   return (
     <div className="flex h-screen w-full overflow-hidden bg-zinc-950 text-zinc-50 font-sans">
       {/* Боковая панель */}
-      <aside className="w-64 flex-shrink-0 border-r border-zinc-800 bg-zinc-950 flex flex-col h-full">
+      <aside className="w-64 shrink-0 border-r border-zinc-800 bg-zinc-950 flex flex-col h-full">
         <div className="p-6 flex items-center gap-3 border-b border-zinc-800 shrink-0">
           <div className="bg-zinc-800 p-2 rounded-lg">
             <Building2 className="w-5 h-5 text-zinc-400" />
@@ -133,7 +144,9 @@ export function Sidebar() {
 
 				{/* Content */}
         <main className="scrollbar-thumb-white scrollbar-track-transparent overflow-y-auto">
-          {pageInfo.component}
+					<ActiveTabContext value={ ({activeTab: activeTab, switchTab: setActiveTab}) }>
+          	{pageInfo.component}
+					</ActiveTabContext>
         </main>
 
         {/* Footer */}
