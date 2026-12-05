@@ -2,17 +2,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowRight, ArrowLeft, Building2, Store, Car, CircleCheck, CircleAlert, CircleX } from "lucide-react";
+import { ArrowRight, ArrowLeft, Building2, Store, Car, CircleCheck, CircleX, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { type Period, type AdditionalCost } from "@/types";
-import { ZodFinancialModelInput, ZodSchedule } from "@/types/zod";
+import { ZodAssumptions, ZodFinancialModelInput, ZodSchedule } from "@/types/zod";
 import { useSharedModel } from "../Startup";
+import { useActiveTab } from "@/components/layout/Sidebar";
 
 function ConstructionAndSalesParams({title, constructionDefault,
-	saleDefault, constructionSetter, saleSetter}) {
+	saleDefault, constructionSetter, saleSetter, icon}) {
 	return (<div className="grid grid-cols-[1fr_1fr_1fr] gap-4 items-center">
 					<div className="flex items-center gap-2 text-sm text-zinc-300">
-						<Building2 className="w-4 h-4 text-zinc-500"/>
+						{ icon }
 						<span>{ title }</span>
 						<span className="text-xs text-zinc-500">за 1 м²</span>
 					</div>
@@ -33,8 +34,10 @@ function ConstructionAndSalesParams({title, constructionDefault,
 
 export function FinancialParams() {
 	const data = useSharedModel()
+	const tab = useActiveTab()
 
 	// Model values
+	const [currency, _] = useState(data.assumptions.currency)
 	const [residentialConstructionCostPerSqm, setResidentialConstructionCostPerSqm]
 		= useState<number>(data.assumptions.residentialConstructionCostPerSqm)
 	const [commercialConstructionCostPerSqm, setCommercialConstructionCostPerSqm]
@@ -134,6 +137,8 @@ export function FinancialParams() {
 			})
 
 			console.log(await response.text())
+
+			tab?.switchTab("results")
 		}
 	}
 
@@ -150,6 +155,14 @@ export function FinancialParams() {
 				}))
 			])
 		}
+	}
+
+	const onToInitialDataClicked = () => {
+		tab?.switchTab("initial")
+	}
+
+	const onToResultsClicked = () => {
+		tab?.switchTab("results")
 	}
 
   return (
@@ -174,9 +187,12 @@ export function FinancialParams() {
 
             <CardContent>
               <div className="grid grid-cols-[1fr_1fr_1fr] gap-4 mb-4 text-xs text-zinc-500">
-                <div></div>
-                <div>Строительство, ₽</div>
-                <div>Цена продажи, ₽</div>
+                <span className="col-start-2">
+									Строительство, { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
+								</span>
+                <span className="col-start-3">
+									Цена продажи, { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
+								</span>
               </div>
 
               <div className="space-y-4">
@@ -184,22 +200,22 @@ export function FinancialParams() {
 									[{
 										title: "Жильё", constructionDefault: residentialConstructionCostPerSqm,
 										saleDefault: residentialSalePricePerSqm, constructionSetter: setResidentialConstructionCostPerSqm,
-										saleSetter: setResidentialSalePricePerSqm
+										saleSetter: setResidentialSalePricePerSqm, icon: <Building2 className="w-4 h-4 text-zinc-500" />
 									},
 									{
 										title: "Коммерция", constructionDefault: commercialConstructionCostPerSqm,
 										saleDefault: commercialSalePricePerSqm, constructionSetter: setCommercialConstructionCostPerSqm,
-										saleSetter: setCommercialSalePricePerSqm
+										saleSetter: setCommercialSalePricePerSqm, icon: <Store className="w-4 h-4 text-zinc-500" />
 									},
 									{
 										title: "Парковки", constructionDefault: parkingConstructionCostPerSpace,
 										saleDefault: parkingSalePricePerSpace, constructionSetter: setParkingConstructionCostPerSpace,
-										saleSetter: setParkingSalePricePerSpace
+										saleSetter: setParkingSalePricePerSpace, icon: <Car className="w-4 h-4 text-zinc-500" />
 									}].map((row, i) => {
 										return (<ConstructionAndSalesParams
 												title={row.title} constructionDefault={row.constructionDefault}
 												saleDefault={row.saleDefault} constructionSetter={row.constructionSetter}
-												saleSetter={row.saleSetter}
+												saleSetter={row.saleSetter} icon={row.icon}
 											/>)
 									})
 								}
@@ -224,7 +240,9 @@ export function FinancialParams() {
 										className="bg-zinc-900 border-zinc-800 text-zinc-100 pr-8"
 										onChange={ (ev) => setLandCost(ev.currentTarget.valueAsNumber) }
 									/>
-									<span className="absolute right-3 top-2 text-zinc-500 text-sm">₽</span>
+									<span className="absolute right-3 top-2 text-zinc-500 text-sm">
+										{ ZodAssumptions.shape.currency.meta()![currency]!.Sign }
+									</span>
                 </div>
               </div>
 
@@ -393,13 +411,13 @@ export function FinancialParams() {
                 <div className="flex justify-between text-zinc-400">
                   <span>Общие затраты</span>
                   <span className="text-zinc-100 font-medium">
-										{ (totalCost / 1_000_000).toFixed(2) } млн ₽
+										{ (totalCost / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 									</span>
                 </div>
                 <div className="flex justify-between text-zinc-400">
                   <span>Выручка</span>
                   <span className="text-zinc-100 font-medium">
-										{ (totalRevenue / 1_000_000).toFixed(2) } млн ₽
+										{ (totalRevenue / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 									</span>
                 </div>
               </div>
@@ -409,7 +427,7 @@ export function FinancialParams() {
 									Прибыль проекта
 								</span>
                 <span className="text-3xl font-bold text-zinc-100">
-									{ ((totalRevenue - totalCost) / 1_000_000).toFixed(2) } млн ₽
+									{ ((totalRevenue - totalCost) / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 								</span>
               </div>
 
@@ -440,11 +458,21 @@ export function FinancialParams() {
       </div>
 
       <div className="flex justify-between items-center pt-8 border-t border-zinc-800 mt-8">
-        <Button variant="ghost" className="text-zinc-400 gap-2 hover:text-zinc-100">
-          <ArrowLeft className="w-4 h-4" /> Исходные данные
+        <Button
+					variant="outline"
+					className="text-zinc-400 gap-2 hover:text-zinc-100"
+					onClick={ onToInitialDataClicked }
+				>
+          <ArrowLeft className="w-4 h-4" />
+					Исходные данные
         </Button>
-        <Button className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
-          Показать результаты <ArrowRight className="w-4 h-4" />
+
+        <Button
+					className="bg-orange-500 hover:bg-orange-600 text-white gap-2"
+					onClick={ onToResultsClicked }
+				>
+          Показать результаты
+					<ArrowRight className="w-4 h-4" />
         </Button>
       </div>
     </div>
