@@ -7,10 +7,12 @@ import { useEffect, useMemo, useState } from "react";
 import { ZodQuantites } from "@/types/zod";
 import { useMockData, useSharedModel } from "../Startup";
 import { useNavigate } from "react-router";
+import { useActiveTab } from "@/components/layout/Sidebar";
 
 export function InitialData() {
 	const mock = useMockData()
 	const nav = useNavigate()
+	const tab = useActiveTab()
 
 	const data = useSharedModel()
 
@@ -41,7 +43,7 @@ export function InitialData() {
 		const validation = ZodQuantites.safeParse(data.quantities)
 
 		if (validation.success) {
-			console.log(validation.data)
+			tab?.switchTab("params")
 		}
 	}
 
@@ -317,7 +319,7 @@ export function InitialData() {
 							</div>
 
               <p className="text-xs text-zinc-500 pt-2">
-								Проверьте данные и убедитесь, что все значения правильны.
+								Проверьте данные и убедитесь, что все значения корректны.
 							</p>
             </CardContent>
           </Card>
@@ -327,7 +329,7 @@ export function InitialData() {
       <div className="flex justify-between items-center pt-8 border-t border-zinc-800 mt-8">
         <div className="flex items-center gap-2 text-sm text-zinc-500">
           <Database className="w-4 h-4" />
-					Учебные данные вместо подключения к платформе
+					Данные загружены вручную без подключения к основной платформе
         </div>
         <Button className="bg-orange-500 hover:bg-orange-600 text-white gap-2" onClick={ onToParamsButtonClicked }>
           К финансовым параметрам
