@@ -1,3 +1,4 @@
+import { RussianRuble } from "lucide-react";
 import * as zod from "zod/v4";
 
 export const ZodPeriod = zod.object({
@@ -57,7 +58,12 @@ export const ZodQuantites = zod.object({
 })
 
 export const ZodAssumptions = zod.object({
-	currency: zod.enum(["RUB"]),
+	currency: zod.enum(["RUB"]).meta({
+		RUB: {
+			Icon: RussianRuble,
+			Sign: "₽"
+		}
+	}),
 	residentialConstructionCostPerSqm: zod.number().min(0),
 	commercialConstructionCostPerSqm: zod.number().min(0),
 	parkingConstructionCostPerSpace: zod.number().min(0),
