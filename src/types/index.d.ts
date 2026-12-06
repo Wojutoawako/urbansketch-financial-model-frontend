@@ -20,3 +20,32 @@ export declare enum Currency {
 export declare enum PeriodType {
 	year
 }
+
+export interface Results {
+	calculationVersion: string
+	calculatedAt: string
+	costs: {
+		residential: number
+		commercial: number
+		parking: number
+		additional: number
+		total: number
+	}
+	revenue: {
+		residential: number
+		commercial: number
+		parking: number
+		total: number
+	}
+	profit: number
+	roiPercent: number
+	salesMarginPercent: number
+	peakFundingRequirement: number
+	cashFlows: {
+		year: number
+		costs: number
+		revenue: number
+		net: number
+		cumulative: number
+	}[]
+}
