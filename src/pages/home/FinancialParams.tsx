@@ -8,6 +8,7 @@ import { type Period, type AdditionalCost } from "@/types";
 import { ZodAssumptions, ZodFinancialModelInput, ZodSchedule } from "@/types/zod";
 import { useSharedModel } from "../Startup";
 import { useActiveTab } from "@/components/layout/Sidebar";
+import { useResults } from "@/App";
 
 function ConstructionAndSalesParams({title, constructionDefault,
 	saleDefault, constructionSetter, saleSetter, icon}) {
@@ -35,6 +36,7 @@ function ConstructionAndSalesParams({title, constructionDefault,
 export function FinancialParams() {
 	const data = useSharedModel()
 	const tab = useActiveTab()
+	const results = useResults()
 
 	// Model values
 	const [currency, _] = useState(data.assumptions.currency)
@@ -136,9 +138,9 @@ export function FinancialParams() {
 				headers: headers
 			})
 
-			console.log(await response.text())
-
-			tab?.switchTab("results")
+			if (response.ok) {
+				results.recalculate!(JSON.parse(await response.text()))
+			}
 		}
 	}
 
