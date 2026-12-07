@@ -294,18 +294,16 @@ export function FinancialParams() {
           <Card className="bg-zinc-950 border-zinc-800">
 						{/* Селектор */}
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg text-zinc-200">Распределение по годам</CardTitle>
+              <CardTitle className="text-lg text-zinc-200">Распределение по периодам</CardTitle>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-zinc-400">Срок проекта</span>
                 <Select
 									defaultValue={ periodType }
 									onValueChange={ (val) => {
-										const num = ZodSchedule.shape.periodType.meta()![val]!.Value as number
 										setPeriodType(val)
-										resizePeriods(num)
 									} }
 								>
-                  <SelectTrigger className="w-[100px] bg-zinc-900 border-zinc-800 text-zinc-100 h-8">
+                  <SelectTrigger className="w-fit bg-zinc-900 border-zinc-800 text-zinc-100 h-8">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -315,7 +313,7 @@ export function FinancialParams() {
 													const meta = ZodSchedule.shape.periodType.meta()!
 
 													return (
-														<SelectItem key={i} value={ k } >{ meta[k]!.Name }</SelectItem>
+														<SelectItem key={i} value={ k } >{ meta[k]!.Value }</SelectItem>
 													)
 												})
 										}
@@ -334,7 +332,9 @@ export function FinancialParams() {
                 </div>
                 {periods.map((row, i) => (
                   <form key={i} className="grid grid-cols-3 py-3 border-b border-zinc-800/50 items-center">
-                    <div className="text-zinc-300">Год {i + 1}</div>
+                    <div className="text-zinc-300">
+											{ ZodSchedule.shape.periodType.meta()![periodType]!.Singular } {i + 1}
+										</div>
 
                     <div className="px-4">
 											<Input
@@ -384,18 +384,24 @@ export function FinancialParams() {
 									<span className="text-center text-zinc-200">
 										{ revenueShareSum }	%
 									</span>
+
 								</div>
               </div>
 
-              <div className="flex items-center gap-2 text-sm text-zinc-500 mt-4">
-								{
-									costShareSum === 100 && revenueShareSum === 100
-									? <CircleCheck className="w-4 h-4 text-green-300" />
-									: <CircleX className="w-4 h-4 text-red-500" />
-								}
-								<span className="text-zinc-300">
+              <div className="flex justify-between items-center gap-2 text-sm text-zinc-500 mt-4">
+								<span className="flex items-center gap-2 text-zinc-300">
+									{
+										costShareSum === 100 && revenueShareSum === 100
+										? <CircleCheck className="w-4 h-4 text-green-300" />
+										: <CircleX className="w-4 h-4 text-red-500" />
+									}
 									Затраты и поступления распределены на 100%
 								</span>
+								<Button onClick={ () => {
+									setPeriods([...periods, { year: periods.length + 1, costShare: Number.NaN, revenueShare: Number.NaN }])
+								} }>
+									Добавить
+								</Button>
               </div>
             </CardContent>
           </Card>
