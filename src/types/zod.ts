@@ -8,18 +8,14 @@ export const ZodPeriod = zod.object({
 })
 
 export const ZodSchedule = zod.object({
-	periodType: zod.enum(["year", "three_years", "five_years"]).meta({
+	periodType: zod.enum(["year", "month"]).meta({
 		year: {
-			Value: 1,
-			Name: "1 год"
+			Value: "Годичный",
+			Singular: "Год"
 		},
-		three_years: {
-			Value: 3,
-			Name: "3 года"
-		},
-		five_years: {
-			Value: 5,
-			Name: "5 лет"
+		month	: {
+			Value: "Месячный",
+			Singular: "Месяц"
 		}
 	}),
 	periods: zod.array(ZodPeriod)
@@ -61,7 +57,9 @@ export const ZodAssumptions = zod.object({
 	currency: zod.enum(["RUB"]).meta({
 		RUB: {
 			Icon: RussianRuble,
-			Sign: "₽"
+			Sign: "₽",
+			Divider: 1_000_000,
+			Suffix: "млн."
 		}
 	}),
 	residentialConstructionCostPerSqm: zod.number().min(0),
