@@ -115,7 +115,7 @@ export function Startup() {
         <CardHeader className="gap-4">
           <CardTitle className="text-3xl font-bold">Финансовая модель</CardTitle>
           <CardDescription>
-            Загрузите отчёт для начала
+            Загрузите файл ТЭП концепции (JSON) для начала
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -129,7 +129,7 @@ export function Startup() {
 							name="file"
 							type="file"
 							accept=".json"
-							title="Загрузите файл отчёта"
+							title="Загрузите файл ТЭП концепции (.json) для начала"
 							required
 							onChange={ onReportUpload }
 						/>

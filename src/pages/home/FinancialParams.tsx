@@ -89,34 +89,27 @@ export function FinancialParams() {
 	, [residentialSalePricePerSqm, commercialSalePricePerSqm, parkingSalePricePerSpace])
 
 	// Update shared model assumptions
-	useEffect(() => {
-		data.assumptions.additionalCosts = additionalCosts
-		data.assumptions.commercialConstructionCostPerSqm = commercialConstructionCostPerSqm
-		data.assumptions.commercialSalePricePerSqm = commercialSalePricePerSqm
-		data.assumptions.landCost = landCost
-		data.assumptions.residentialConstructionCostPerSqm = residentialConstructionCostPerSqm
-		data.assumptions.residentialSalePricePerSqm = residentialSalePricePerSqm
-		data.assumptions.additionalCosts = additionalCosts
-		data.assumptions.parkingConstructionCostPerSpace = parkingConstructionCostPerSpace
-		data.assumptions.parkingSalePricePerSpace = parkingSalePricePerSpace
-	}, [additionalCosts, commercialConstructionCostPerSqm, commercialSalePricePerSqm,
-		landCost, residentialConstructionCostPerSqm, residentialSalePricePerSqm, additionalCostsSum,
-		parkingConstructionCostPerSpace, parkingSalePricePerSpace
-	])
+	data.assumptions.additionalCosts = additionalCosts
+	data.assumptions.commercialConstructionCostPerSqm = commercialConstructionCostPerSqm
+	data.assumptions.commercialSalePricePerSqm = commercialSalePricePerSqm
+	data.assumptions.landCost = landCost
+	data.assumptions.residentialConstructionCostPerSqm = residentialConstructionCostPerSqm
+	data.assumptions.residentialSalePricePerSqm = residentialSalePricePerSqm
+	data.assumptions.additionalCosts = additionalCosts
+	data.assumptions.parkingConstructionCostPerSpace = parkingConstructionCostPerSpace
+	data.assumptions.parkingSalePricePerSpace = parkingSalePricePerSpace
 
 	// Update shared model schedule
-	useEffect(() => {
-		data.schedule.periodType = periodType
-		data.schedule.periods = periods
-			.filter(el => !Number.isNaN(el.costShare) && !Number.isNaN(el.revenueShare))
-			.map(val => {
-				return {
-					year: val.year,
-					costShare: val.costShare / 100,
-					revenueShare: val.revenueShare / 100
-				}
-			})
-	}, [costShareSum, revenueShareSum, periodType])
+	data.schedule.periodType = periodType
+	data.schedule.periods = periods
+		.filter(el => !Number.isNaN(el.costShare) && !Number.isNaN(el.revenueShare))
+		.map(val => {
+			return {
+				year: val.year,
+				costShare: val.costShare / 100,
+				revenueShare: val.revenueShare / 100
+			}
+		})
 
 	const onCalculateClicked = async () => {
 		const validation = ZodFinancialModelInput.safeParse(

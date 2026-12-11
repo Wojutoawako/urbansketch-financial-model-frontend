@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CircleCheck, PenLine, ArrowRight, LayoutGrid, Database, CircleAlert } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { ZodQuantites } from "@/types/zod";
 import { useMockData, useSharedModel } from "../Startup";
 import { useNavigate } from "react-router";
@@ -15,31 +15,23 @@ export function InitialData() {
 	const tab = useActiveTab()
 
 	const data = useSharedModel()
+	const currentConcept = data
 
 	const [conceptId, setConceptId] = useState(mock[0]?.Id)
 	// const currentConcept = mock.find(el => el.Id === conceptId)
 
-	const currentConcept = data
-
-	const [switchState, setSwitchState] = useState("coefficient")
-
 	const [residentialConstructionArea, setResidentialConstructionArea] =
-		useState<number | undefined>(undefined)
+		useState<number>(data.quantities.residentialConstructionArea)
 	const [commercialConstructionArea, setCommercialConstructionArea] =
-		useState<number | undefined>(undefined)
+		useState<number>(data.quantities.commercialConstructionArea)
+	const [parkingSonctructionSpaces, setParkingSonctructionArea] =
+		useState<number>(data.quantities.parkingConstructionSpaces)
 
-	const hideConstructionArea = useMemo(() => {
-		return currentConcept.quantities.commercialConstructionArea > 0 || currentConcept.quantities.residentialConstructionArea > 0
-	}, [currentConcept.quantities.commercialConstructionArea, currentConcept.quantities.residentialConstructionArea])
+	data.quantities.residentialConstructionArea = residentialConstructionArea
+	data.quantities.commercialConstructionArea = commercialConstructionArea
+	data.quantities.parkingConstructionSpaces = parkingSonctructionSpaces
 
-	useEffect(() => {
-		if (!hideConstructionArea) {
-			data.quantities.residentialConstructionArea = residentialConstructionArea ?? 0
-			data.quantities.commercialConstructionArea = commercialConstructionArea ?? 0
-		}
-	}, [residentialConstructionArea, commercialConstructionArea])
-
-	function onToParamsButtonClicked() {
+	const onToParamsButtonClicked = () => {
 		const validation = ZodQuantites.safeParse(data.quantities)
 
 		if (validation.success) {
@@ -47,7 +39,7 @@ export function InitialData() {
 		}
 	}
 
-	function onChangeConceptClicked() {
+	const onChangeConceptClicked = () => {
 		nav("/")
 	}
 
@@ -183,105 +175,51 @@ export function InitialData() {
           <Card className={`
 						bg-zinc-950
 						border-zinc-800
-						${hideConstructionArea ? "hidden" : ""}
 						lg:flex-1
-						`}
-					>
+					`}>
             <CardHeader>
               <CardTitle className="text-lg text-zinc-200">Строительные площади</CardTitle>
             </CardHeader>
 
 						{/* Вынести в отдельный тип данных и добавить switch */}
             <CardContent className="space-y-6">
-							{/* Switch */}
-              <div className="flex gap-x-1.5 bg-zinc-900 p-1 rounded-lg">
-                <Button className={`
-									flex-1
-									text-sm
-									p-1.5
-									bg-zinc-800
-									hover:bg-orange-500
-									${switchState.toLowerCase() === "coefficient" ? "bg-orange-700" : ""}
-									text-zinc-100
-									rounded-md
-									shadow-sm
-									`}
-									onClick={() => setSwitchState("coefficient")}
-									disabled={switchState.toLowerCase() === "coefficient"}
-								>
-									Через коэффициент
-								</Button>
-                <Button className={`
-									flex-1
-									text-sm
-									p-1.5
-									bg-zinc-800
-									hover:bg-orange-500
-									${switchState.toLowerCase() === "manual" ? "bg-orange-700" : ""}
-									text-zinc-100
-									rounded-md
-									shadow-sm
-									`}
-									onClick={() => setSwitchState("manual")}
-									disabled={switchState.toLowerCase() === "manual"}
-								>
-									Вручную
-								</Button>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm text-zinc-400">Коэффициент для жилья</label>
-                <div className="relative">
-                  <Input
-										type="number"
-										min={ZodQuantites.shape.residentialConstructionArea.minValue ?? 0}
-										onChange={(ev) => {
-											if (switchState.toLowerCase() === "coefficient") {
-												setResidentialConstructionArea(currentConcept.quantities.residentialSaleArea * ev.target.valueAsNumber)
-											} else {
-												setResidentialConstructionArea(ev.target.valueAsNumber)
-											}
-										}}
-										defaultValue={ 1.0 }
-										className="bg-zinc-900 border-zinc-800 text-zinc-100"
-									/>
-                  <span className="absolute right-3 top-2 text-zinc-500 text-sm">x</span>
-                </div>
-                <div className="flex justify-between text-sm pt-2">
-                  <span className="text-zinc-400">Строительная жилая площадь</span>
-                  <span className="text-zinc-100 font-medium">
-										{residentialConstructionArea ?? currentConcept.quantities.residentialSaleArea}
-										{"м²"}
-									</span>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm text-zinc-400">Коэффициент для коммерции</label>
-                <div className="relative">
-                  <Input
-										type="number"
-										min={ZodQuantites.shape.commercialConstructionArea.minValue ?? 0}
-										onChange={(ev) => {
-											if (switchState.toLowerCase() === "coefficient") {
-												setCommercialConstructionArea(currentConcept.quantities.commercialSaleArea * ev.target.valueAsNumber)
-											} else {
-												setCommercialConstructionArea(ev.target.valueAsNumber)
-											}
-										}}
-										defaultValue={1.0}
-										className="bg-zinc-900 border-zinc-800 text-zinc-100"
-									/>
-                  <span className="absolute right-3 top-2 text-zinc-500 text-sm">x</span>
-                </div>
-                <div className="flex justify-between text-sm pt-2">
-                  <span className="text-zinc-400">Строительная коммерческая площадь</span>
-                  <span className="text-zinc-100 font-medium">
-										{commercialConstructionArea ?? currentConcept.quantities.commercialSaleArea}
-										{"м²"}
-									</span>
-                </div>
-              </div>
+							{
+								[{
+									saleArea: currentConcept.quantities.residentialSaleArea,
+									constructionArea: residentialConstructionArea,
+									setter: setResidentialConstructionArea,
+									title: "Коэффициент для жилья",
+									subTitle: ZodQuantites.shape.residentialConstructionArea.meta()!.Name,
+									unit: ZodQuantites.shape.residentialConstructionArea.meta()!.Unit
+								},
+								{
+									saleArea: currentConcept.quantities.commercialSaleArea,
+									constructionArea: commercialConstructionArea,
+									setter: setCommercialConstructionArea,
+									title: "Коэффициент для коммерции",
+									subTitle: ZodQuantites.shape.commercialConstructionArea.meta()!.Name,
+									unit: ZodQuantites.shape.commercialConstructionArea.meta()!.Unit
+								},
+								{
+									saleArea: currentConcept.quantities.parkingSaleSpaces,
+									constructionArea: parkingSonctructionSpaces,
+									setter: setParkingSonctructionArea,
+									title: "Коэффициент для парковочных мест",
+									subTitle: ZodQuantites.shape.parkingConstructionSpaces.meta()!.Name,
+									unit: ZodQuantites.shape.parkingConstructionSpaces.meta()!.Unit
+								}]
+									.map((v, i) => {
+										return (<ConstructionAreaForm
+															key={i}
+															saleArea={ v.saleArea }
+															constructionArea={ v.constructionArea }
+															setter={ v.setter }
+															title={ v.title }
+															subTitle={ v.subTitle }
+															unit={ v.unit }
+														/>)
+									})
+							}
               <p className="text-xs text-zinc-500">
 								Коэффициент 1,00 означает, что строительная площадь равна продаваемой.
 							</p>
@@ -338,4 +276,84 @@ export function InitialData() {
       </div>
     </div>
   );
+}
+
+function ConstructionAreaForm({saleArea, constructionArea, setter, title, subTitle, unit}) {
+	const [switchState, setSwitchState] = useState("coefficient")
+
+	return (
+		<div className={`
+			flex
+			flex-col
+			gap-y-5
+		`}>
+			{/* Switch */}
+			<div className={`
+				flex
+				gap-x-1.5
+				bg-zinc-900
+				p-1
+				rounded-lg
+			`}>
+				<Button className={`
+					flex-1
+					text-sm
+					p-1.5
+					bg-zinc-800
+					hover:bg-orange-500
+					${switchState.toLowerCase() === "coefficient" ? "bg-orange-700" : ""}
+					text-zinc-100
+					rounded-md
+					shadow-sm
+					`}
+					onClick={() => setSwitchState("coefficient")}
+					disabled={switchState.toLowerCase() === "coefficient"}
+				>
+					Через коэффициент
+				</Button>
+				<Button className={`
+					flex-1
+					text-sm
+					p-1.5
+					bg-zinc-800
+					hover:bg-orange-500
+					${switchState.toLowerCase() === "manual" ? "bg-orange-700" : ""}
+					text-zinc-100
+					rounded-md
+					shadow-sm
+					`}
+					onClick={() => setSwitchState("manual")}
+					disabled={switchState.toLowerCase() === "manual"}
+				>
+					Вручную
+				</Button>
+			</div>
+
+			<div className="space-y-2">
+				<label className="text-sm text-zinc-400">{title}</label>
+				<div className="relative">
+					<Input
+						type="number"
+						min={ 0 }
+						onChange={(ev) => {
+							if (switchState.toLowerCase() === "coefficient") {
+								setter(saleArea * ev.target.valueAsNumber)
+							} else {
+								setter(ev.target.valueAsNumber)
+							}
+						}}
+						defaultValue={ 1.0 }
+						className="bg-zinc-900 border-zinc-800 text-zinc-100"
+					/>
+					<span className="absolute right-3 top-2 text-zinc-500 text-sm">x</span>
+				</div>
+				<div className="flex flex-wrap justify-between text-sm pt-2">
+					<span className="text-zinc-400">{subTitle}</span>
+					<span className="text-zinc-100 font-medium">
+						{constructionArea ?? saleArea} {unit}
+					</span>
+				</div>
+			</div>
+		</div>
+	)
 }

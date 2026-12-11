@@ -98,45 +98,39 @@ export function Results() {
 				? <div className="p-8 space-y-6">
 					{/* KPI Cards */}
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-						<Card className="bg-zinc-900 border-zinc-800">
-							<CardContent className="p-6">
-								<div className="text-sm text-zinc-400 mb-2">Общие затраты</div>
-								<div className="text-2xl font-bold text-zinc-100 mb-2">
-									{ ((results.results.costs.total as number) / 1_000_000).toFixed(2) } млн ₽
-								</div>
-								<div className="text-xs text-zinc-500">Строительство, земля и прочие расходы</div>
-							</CardContent>
-						</Card>
-
-						<Card className="bg-zinc-900 border-zinc-800">
-							<CardContent className="p-6">
-								<div className="text-sm text-zinc-400 mb-2">Потенциальная выручка</div>
-								<div className="text-2xl font-bold text-zinc-100 mb-2">
-									{ ((results.results.revenue.total as number) / 1_000_000).toFixed(2) } млн ₽
-								</div>
-								<div className="text-xs text-zinc-500">Продажа всех площадей и парковок</div>
-							</CardContent>
-						</Card>
-
-						<Card className="bg-[#3a2518] border-[#4a3020]">
-							<CardContent className="p-6">
-								<div className="text-sm text-orange-200/70 mb-2">Прибыль проекта</div>
-								<div className="text-2xl font-bold text-zinc-100 mb-2">
-									{ ((results.results.profit as number) / 1_000_000).toFixed(2) } млн ₽
-								</div>
-								<div className="text-xs text-orange-200/50">Выручка за вычетом всех затрат</div>
-							</CardContent>
-						</Card>
-
-						<Card className="bg-zinc-900 border-zinc-800">
-							<CardContent className="p-6">
-								<div className="text-sm text-zinc-400 mb-2">ROI</div>
-								<div className="text-2xl font-bold text-zinc-100 mb-2">
-									{ (results.results.roiPercent as number).toFixed(2) } %
-								</div>
-								<div className="text-xs text-zinc-500">Прибыль / общие затраты</div>
-							</CardContent>
-						</Card>
+						{
+							[
+								{
+									title: "Общие затраты", description: "Строительство, земля и прочие расходы",
+									value: ((results.results.costs.total as number) / 1_000_000).toFixed(2),
+									unit: `${ZodAssumptions.shape.currency.meta()![data.assumptions.currency]!.Suffix} ${ZodAssumptions.shape.currency.meta()![data.assumptions.currency]!.Sign}`
+								},
+								{
+									title: "Потенциальная выручка", description: "Продажа всех площадей и парковок",
+									value: ((results.results.revenue.total as number) / 1_000_000).toFixed(2),
+									unit: `${ZodAssumptions.shape.currency.meta()![data.assumptions.currency]!.Suffix} ${ZodAssumptions.shape.currency.meta()![data.assumptions.currency]!.Sign}`
+								},
+								{
+									title: "Прибыль проекта", description: "Выручка за вычетом всех затрат",
+									value: ((results.results.profit as number) / 1_000_000).toFixed(2),
+									unit: `${ZodAssumptions.shape.currency.meta()![data.assumptions.currency]!.Suffix} ${ZodAssumptions.shape.currency.meta()![data.assumptions.currency]!.Sign}`
+								},
+								{
+									title: "ROI", description: "Прибыль / общие затраты",
+									value: (results.results.roiPercent as number).toFixed(2),
+									unit: `%`
+								},
+							]
+								.map((v, i) => {
+									return (<KPICard
+														key={i}
+														title={ v.title }
+														description={ v.description }
+														value={ v.value }
+														unit={ v.unit }
+													/>)
+								})
+						}
 					</div>
 
 					<div className="flex flex-wrap grow justify-between gap-6">
@@ -235,7 +229,7 @@ export function Results() {
 						</div>
 					</div>
 
-					{/* Потоки по периодам - simplified version */}
+					{/* Потоки по периодам - таблица */}
 					<Card className="bg-zinc-950 border-zinc-800">
 						<CardHeader>
 							<CardTitle className="text-lg text-zinc-200">Потоки по периодам</CardTitle>
@@ -293,4 +287,18 @@ export function Results() {
 			}
     </div>
   );
+}
+
+function KPICard({value, unit, title, description}) {
+	return (
+		<Card className="bg-zinc-900  border-zinc-800">
+			<CardContent className="p-6">
+				<div className="text-sm text-zinc-400 mb-2">{ title }</div>
+				<div className="text-2xl font-bold text-zinc-100 mb-2">
+					{ value } { unit }
+				</div>
+				<div className="text-xs text-zinc-500">{ description }</div>
+			</CardContent>
+		</Card>
+	)
 }
