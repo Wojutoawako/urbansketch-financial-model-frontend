@@ -22,7 +22,7 @@ export function App() {
 	const router = createBrowserRouter(routes)
 
   return (
-		<div className="dark bg-background">
+		<div className="base">
 			<ResultsContext value={ { results: res, recalculate: setRes} } >
 				<RouterProvider router={router} />
 			</ResultsContext>

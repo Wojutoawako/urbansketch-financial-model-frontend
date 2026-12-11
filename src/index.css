@@ -4,4 +4,8 @@
   :root {
     @apply font-sans;
   }
+
+	.dark {
+		@apply font-sans
+	}
 }
