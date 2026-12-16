@@ -1,4 +1,4 @@
-import { Building2, Layers, SlidersHorizontal, LineChart, Columns } from "lucide-react";
+import { Building2, FileTextIcon, ChartColumn, ChartPie, Scale } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createContext, useContext, useState } from "react";
 import { InitialData } from "@/pages/home/InitialData";
@@ -7,12 +7,13 @@ import { Results } from "@/pages/home/Results";
 import { Comparison } from "@/pages/home/Comparison";
 import "@/index.css";
 import { Header } from "./Header";
+import { Button } from "../ui/button";
 
 const navItems = [
-  { id: "initial", label: "Исходные данные", icon: Layers, step: "01" },
-  { id: "params", label: "Параметры", icon: SlidersHorizontal, step: "02" },
-  { id: "results", label: "Результаты", icon: LineChart, step: "03" },
-  { id: "comparison", label: "Сравнение", icon: Columns, step: "04" },
+  { id: "initial", label: "Исходные данные", icon: FileTextIcon },
+  { id: "params", label: "Параметры", icon: ChartColumn },
+  { id: "results", label: "Результаты", icon: ChartPie },
+  { id: "comparison", label: "Сравнение", icon: Scale },
 ];
 
 interface ActiveTab {
@@ -72,62 +73,46 @@ export function Sidebar() {
   const pageInfo = getPageContent();
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-zinc-950 text-zinc-50 font-sans">
+    <div className="flex h-screen w-full overflow-hidden">
       {/* Боковая панель */}
-      <aside className="w-64 shrink-0 border-r border-zinc-800 bg-zinc-950 flex flex-col h-full">
-        <div className="p-6 flex items-center gap-3 border-b border-zinc-800 shrink-0">
-          <div className="bg-zinc-800 p-2 rounded-lg">
-            <Building2 className="w-5 h-5 text-zinc-400" />
+      <aside className="w-64 shrink-0 border-r border-sidebar-border bg-sidebar flex flex-col h-full">
+        <div className="p-6 flex items-center gap-3 border-b border-border shrink-0">
+          <div className="bg-popover p-2 rounded-lg">
+            <Building2 className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h2 className="font-semibold text-sm text-zinc-100">ЖК «Речной квартал»</h2>
-            <p className="text-xs text-zinc-500">Учебный проект</p>
+            <h2 className="font-semibold text-sm text-primary">ЖК «Речной квартал»</h2>
+            <p className="text-xs text-muted">Учебный проект</p>
           </div>
         </div>
 
         {/* The nav container handles its own scrolling if items overflow */}
         <div className="px-4 py-6 flex-1 overflow-y-auto">
-          <div className="text-xs font-semibold text-zinc-500 mb-4 px-2 tracking-wider">
+          <div className="text-xs font-semibold text-muted mb-4 px-2 tracking-wider">
             ФИНАНСОВАЯ МОДЕЛЬ
           </div>
-          <nav className="space-y-1">
+          <nav className="space-y-1 flex flex-col">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
-                <button
+                <Button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
+									variant={"ghost"}
                   className={cn(
-                    "w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm transition-colors",
+                    "group w-full flex items-center gap-3 justify-start px-3 py-2.5 rounded-md text-sm transition-all",
                     isActive
-                      ? "bg-orange-950/40 text-orange-500 font-medium"
-                      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                      ? "bg-accent/10 text-accent font-medium border-l-9 border-accent pointer-events-none"
+                      : "text-primary hover:text-secondary"
                   )}
                 >
-                  <div className="flex items-center gap-3">
-                    <Icon className={cn("w-4 h-4", isActive ? "text-orange-500" : "text-zinc-500")} />
-                    <span>{item.label}</span>
-                  </div>
-                  <span className="text-xs text-zinc-600">{item.step}</span>
-                </button>
+									<Icon className={cn("w-4 h-4", isActive ? "text-accent" : "text-muted group-hover:text-secondary")} />
+									<span>{item.label}</span>
+                </Button>
               );
             })}
           </nav>
-        </div>
-
-        <div className="p-6 border-t border-zinc-800 text-xs text-zinc-500 space-y-4 shrink-0">
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4" />
-            <span>2 концепции проекта</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <LineChart className="w-4 h-4" />
-            <span>Горизонт — 3 года</span>
-          </div>
-          <div className="pt-2">
-            Оценка на стадии<br/>концепции
-          </div>
         </div>
       </aside>
 
@@ -148,12 +133,6 @@ export function Sidebar() {
           	{pageInfo.component}
 					</ActiveTabContext>
         </main>
-
-        {/* Footer */}
-        <footer className="px-8 py-4 border-t border-zinc-800 flex justify-between text-xs text-zinc-500 bg-zinc-950 shrink-0">
-          <span>Предварительная оценка · без налогов и кредитного финансирования</span>
-          <span>Данные учебные</span>
-        </footer>
       </div>
     </div>
   );

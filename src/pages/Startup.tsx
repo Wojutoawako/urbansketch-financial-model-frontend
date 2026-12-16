@@ -113,7 +113,7 @@ export function Startup() {
       </div>
       <Card className="w-[40%]">
         <CardHeader className="gap-4">
-          <CardTitle className="text-3xl font-bold">Финансовая модель</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary">Финансовая модель</CardTitle>
           <CardDescription>
             Загрузите файл ТЭП концепции (JSON) для начала
           </CardDescription>

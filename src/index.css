@@ -2,10 +2,20 @@
 
 @layer base {
   :root {
-    @apply font-sans;
+    @apply font-sans bg-background;
   }
 
 	.dark {
-		@apply font-sans
+		@apply font-sans bg-background;
 	}
+}
+
+@utility text-* {
+	--vis-donut-central-label-text-color: --value(--color-*);
+	--vis-donut-central-sub-label-text-color: --value(--color-*);
+}
+
+@utility axis-* {
+	--vis-axis-label-color: --value(--color-*);
+	--vis-axis-tick-label-color: --value(--color-*);
 }

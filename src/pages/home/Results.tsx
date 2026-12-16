@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, CircleX } from "lucide-react";
 import { VisXYContainer, VisGroupedBar, VisAnnotations,
 	VisAxis, VisBulletLegend, VisDonut,
 	VisSingleContainer, VisTooltip } from "@unovis/react";
@@ -24,10 +24,10 @@ export function Results() {
 	]
 
 	const cashFlowLegend = [
-		{ name: "Затраты", color: "var(--color-red-700)" },
-		{ name: "Доходы", color: "var(--color-yellow-700)" },
-		{ name: "Прибыль", color: "var(--color-blue-700)" },
-		{ name: "Суммарная прибыль", color: "var(--color-green-700)" },
+		{ name: "Затраты", color: "var(--color-chart-1)" },
+		{ name: "Доходы", color: "var(--color-chart-4)" },
+		{ name: "Прибыль", color: "var(--color-chart-3)" },
+		{ name: "Суммарная прибыль", color: "var(--color-chart-2)" },
 	]
 
 	const triggers = {
@@ -69,33 +69,40 @@ export function Results() {
 
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between p-8 space-y-6">
+      <header className="flex items-center justify-between p-8 space-y-6">
         <div>
-          <h2 className="text-xl font-semibold text-zinc-100 mb-1">Результаты расчёта</h2>
-          <p className="text-sm text-zinc-400">Экономика выбранной концепции за весь срок проекта</p>
+          <h2 className="text-xl font-semibold text-primary mb-1">Результаты расчёта</h2>
+          <p className="text-sm text-muted">Экономика выбранной концепции за весь срок проекта</p>
         </div>
+
         <div
-					className="
+					className={`
 						text-xs
-						text-emerald-400
-						bg-emerald-950/30
 						px-3
 						py-1
 						rounded-full
 						border
-						border-emerald-900/50
+						transition-all
+						duration-300
+						${results.results === undefined ? "text-chart-1" : "text-chart-2"}
+						${results.results === undefined ? "bg-chart-1/30" : "bg-chart-2/30"}
+						${results.results === undefined ? "border-chart-1/50" : "border-chart-2/50"}
 						flex
 						items-center
-						gap-2"
+						gap-2`}
 				>
-          <CircleCheck className="w-3 h-3" />
-					Расчёт выполнен
+					{
+						results.results === undefined
+						? <CircleX className="w-3 h-3" />
+						: <CircleCheck className="w-3 h-3" />
+					}
+					Расчёт { results.results === undefined && "не" } выполнен
         </div>
-      </div>
+      </header>
 
 			{
 				results.results !== undefined
-				? <div className="p-8 space-y-6">
+				? <main className="p-8 space-y-6">
 					{/* KPI Cards */}
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 						{
@@ -135,9 +142,9 @@ export function Results() {
 
 					<div className="flex flex-wrap grow justify-between gap-6">
 						{/* Денежный поток Chart */}
-						<div className="flex-1 flex flex-col grow justify-center items-center border rounded-[15] border-zinc-800">
+						<div className="flex-1 flex flex-col grow justify-center items-center border rounded-lg border-border">
 							<VisXYContainer
-								className="flex-1 w-full"
+								className="flex-1 w-full axis-primary"
 								padding={ { top: 28, left: 5, right: 0, bottom: 5 } }
 								duration={ 300 }
 								>
@@ -174,7 +181,7 @@ export function Results() {
 
 								<VisAnnotations items={ [{x: "30%", y: 0, content: {
 									text: "Денежный поток", marginTop: 5, marginBottom: 5,
-									color: "var(--color-zinc-200)", fontSize: 18, className: "font-sans font-semibold" },
+									color: "var(--color-primary)", fontSize: 18, className: "font-sans font-semibold" },
 								}] }
 								/>
 							</VisXYContainer>
@@ -183,9 +190,9 @@ export function Results() {
 						</div>
 
 						{/* Структура затрат */}
-						<div className="flex-1 flex flex-col grow justify-center items-center border rounded-[15] border-zinc-800">
+						<div className="flex-1 flex flex-col grow justify-center items-center border rounded-lg border-border">
 							<VisSingleContainer
-								className="flex-1 w-full text-zinc-200"
+								className="flex-1 w-full text-primary"
 								data={ Object.entries(results.results.costs)
 									.filter(([k, _]) => k !== "total")
 									.map(([k, v]) => v)
@@ -223,21 +230,21 @@ export function Results() {
 							/>
 
 							<div className="flex w-full items-center justify-around text-xl">
-								<span className="p-5 text-zinc-500">Рентабельность продаж</span>
-								<span className="p-5 text-zinc-100">{ (results.results.salesMarginPercent as number).toFixed(2) } %</span>
+								<span className="p-5 text-muted">Рентабельность продаж</span>
+								<span className="p-5 text-primary font-bold">{ (results.results.salesMarginPercent as number).toFixed(2) } %</span>
 							</div>
 						</div>
 					</div>
 
 					{/* Потоки по периодам - таблица */}
-					<Card className="bg-zinc-950 border-zinc-800">
+					<Card className="bg-background border-border">
 						<CardHeader>
-							<CardTitle className="text-lg text-zinc-200">Потоки по периодам</CardTitle>
+							<CardTitle className="text-lg text-primary">Потоки по периодам</CardTitle>
 						</CardHeader>
 
 						<CardContent>
 								<div className="w-full text-sm">
-									<div className="grid grid-cols-5 py-3 border-b border-zinc-800 text-zinc-500 font-medium text-right">
+									<div className="grid grid-cols-5 py-3 border-b border-table-border text-muted font-medium text-right">
 										<div className="text-left">Период</div>
 										<div>Затраты</div>
 										<div>Поступления</div>
@@ -246,16 +253,23 @@ export function Results() {
 									</div>
 									{results.results.cashFlows
 									.map((row, i) => (
-										<div key={i} className={`grid grid-cols-5 py-3 border-b border-zinc-800/50 text-right ${row.isBold ? 'font-bold text-zinc-100 bg-zinc-900/30' : 'text-zinc-300'}`}>
+										<div key={i} className={`
+											grid
+											grid-cols-5
+											py-3
+											border-b
+											border-table-border
+											text-right
+										`}>
 											<div className="text-left">
 												{ ZodSchedule.shape.periodType.meta()![data.schedule.periodType]!.Singular } { row.year }
 											</div>
 											<div>{row.costs}</div>
 											<div>{row.revenue}</div>
-											<div className={row.net >= 0 ? 'text-emerald-400' : ''}>
+											<div className={row.net >= 0 ? 'text-chart-2' : 'text-chart-1'}>
 												{row.net >= 0 ? "+" : null}{row.net}
 											</div>
-											<div className={row.cumulative > 0 ? 'text-emerald-400' : ''}>
+											<div className={row.cumulative > 0 ? 'text-chart-2' : 'text-chart-1'}>
 												{row.cumulative >= 0 ? "+" : null}{row.cumulative}
 											</div>
 										</div>
@@ -266,20 +280,21 @@ export function Results() {
 										</div>
 										<div>{results.results.costs.total}</div>
 										<div>{results.results.revenue.total}</div>
-										<div className={results.results.profit >= 0 ? 'text-emerald-400' : ''}>
+										<div className={results.results.profit >= 0 ? 'text-chart-2' : 'text-chart-1'}>
 											{results.results.profit >= 0 ? "+" : null}{results.results.profit}
 										</div>
-										<div className={results.results.profit > 0 ? 'text-emerald-400' : ''}>
+										<div className={results.results.profit > 0 ? 'text-chart-2' : 'text-chart-1'}>
 											{results.results.profit >= 0 ? "+" : null}{results.results.profit}
 										</div>
 									</div>
 								</div>
 						</CardContent>
 					</Card>
-				</div>
+				</main>
 				: <Button
+						variant={"destructive"}
 						size={ "lg" }
-						className="mb-10 self-center bg-orange-500 hover:bg-orange-600 text-white"
+						className="mb-10 self-center bg-accent hover:text-secondary"
 						onClick={ onCalculateClicked }
 					>
 					Рассчитать модель
@@ -291,13 +306,13 @@ export function Results() {
 
 function KPICard({value, unit, title, description}) {
 	return (
-		<Card className="bg-zinc-900  border-zinc-800">
+		<Card className="bg-card  border-border">
 			<CardContent className="p-6">
-				<div className="text-sm text-zinc-400 mb-2">{ title }</div>
-				<div className="text-2xl font-bold text-zinc-100 mb-2">
+				<div className="text-sm text-muted mb-2">{ title }</div>
+				<div className="text-2xl font-bold text-primary mb-2">
 					{ value } { unit }
 				</div>
-				<div className="text-xs text-zinc-500">{ description }</div>
+				<div className="text-xs text-muted">{ description }</div>
 			</CardContent>
 		</Card>
 	)

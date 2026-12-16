@@ -2,8 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowRight, ArrowLeft, Building2, Store, Car, CircleCheck, CircleX, type LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, ArrowLeft, Building2, Store, Car, CircleCheck, CircleX } from "lucide-react";
+import { useMemo, useState } from "react";
 import { type Period, type AdditionalCost } from "@/types";
 import { ZodAssumptions, ZodFinancialModelInput, ZodSchedule } from "@/types/zod";
 import { useSharedModel } from "../Startup";
@@ -13,21 +13,23 @@ import { useResults } from "@/App";
 function ConstructionAndSalesParams({title, constructionDefault,
 	saleDefault, constructionSetter, saleSetter, icon}) {
 	return (<div className="grid grid-cols-[1fr_1fr_1fr] gap-4 items-center">
-					<div className="flex items-center gap-2 text-sm text-zinc-300">
+					<div className="flex items-center gap-2 text-sm text-primary">
 						{ icon }
 						<span>{ title }</span>
-						<span className="text-xs text-zinc-500">за 1 м²</span>
+						<span className="text-xs text-muted">за 1 м²</span>
 					</div>
+
 					<Input
 						type="number"
 						defaultValue={ constructionDefault }
-						className="bg-zinc-900 border-zinc-800 text-zinc-100"
+						className="bg-input border-border text-primary"
 						onChange={ (ev) => constructionSetter(ev.currentTarget.valueAsNumber) }
 					/>
+
 					<Input
 						type="number"
 						defaultValue={ saleDefault }
-						className="bg-zinc-900 border-zinc-800 text-zinc-100"
+						className="bg-input border-border text-primary"
 						onChange={ (ev) => saleSetter(ev.currentTarget.valueAsNumber) }
 					/>
 				</div>)
@@ -137,21 +139,6 @@ export function FinancialParams() {
 		}
 	}
 
-	const resizePeriods = (val: number) => {
-		if (val < periods.length) {
-			setPeriods((prev) => prev.filter((_, i) => i < val))
-		} else {
-			setPeriods([
-				...periods,
-				...Array.from({ length: val - periods.length }, (v, k) => ({
-					year: periods.length + k + 1,
-					costShare: Number.NaN,
-					revenueShare: Number.NaN
-				}))
-			])
-		}
-	}
-
 	const onToInitialDataClicked = () => {
 		tab?.switchTab("initial")
 	}
@@ -162,26 +149,27 @@ export function FinancialParams() {
 
   return (
     <div className="p-8 space-y-6">
-      <div className="flex items-center justify-between">
+      <header className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-zinc-100 mb-1">Финансовые параметры</h2>
-          <p className="text-sm text-zinc-400">Стоимость, цены продажи и график реализации</p>
+          <h2 className="text-xl font-semibold text-primary mb-1">Финансовые параметры</h2>
+          <p className="text-sm text-muted">Стоимость, цены продажи и график реализации</p>
         </div>
-        <div className="text-xs text-zinc-400 bg-zinc-900 px-3 py-1 rounded-full border border-zinc-800">
-          Рубли · текущие цены
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="text-xs text-accent bg-background px-3 py-1 rounded-full border border-accent">
+          Валюта - { currency }
+        </div>
+      </header>
+
+      <main className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Строительство и продажа */}
-          <Card className="bg-zinc-950 border-zinc-800">
+          <Card className="bg-background border-border">
             <CardHeader>
-              <CardTitle className="text-lg text-zinc-200">Строительство и продажа</CardTitle>
+              <CardTitle className="text-lg text-primary">Строительство и продажа</CardTitle>
             </CardHeader>
 
             <CardContent>
-              <div className="grid grid-cols-[1fr_1fr_1fr] gap-4 mb-4 text-xs text-zinc-500">
+              <div className="grid grid-cols-[1fr_1fr_1fr] gap-4 mb-4 text-xs text-primary">
                 <span className="col-start-2">
 									Строительство, { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 								</span>
@@ -195,17 +183,17 @@ export function FinancialParams() {
 									[{
 										title: "Жильё", constructionDefault: residentialConstructionCostPerSqm,
 										saleDefault: residentialSalePricePerSqm, constructionSetter: setResidentialConstructionCostPerSqm,
-										saleSetter: setResidentialSalePricePerSqm, icon: <Building2 className="w-4 h-4 text-zinc-500" />
+										saleSetter: setResidentialSalePricePerSqm, icon: <Building2 className="w-4 h-4 text-muted" />
 									},
 									{
 										title: "Коммерция", constructionDefault: commercialConstructionCostPerSqm,
 										saleDefault: commercialSalePricePerSqm, constructionSetter: setCommercialConstructionCostPerSqm,
-										saleSetter: setCommercialSalePricePerSqm, icon: <Store className="w-4 h-4 text-zinc-500" />
+										saleSetter: setCommercialSalePricePerSqm, icon: <Store className="w-4 h-4 text-muted" />
 									},
 									{
 										title: "Парковки", constructionDefault: parkingConstructionCostPerSpace,
 										saleDefault: parkingSalePricePerSpace, constructionSetter: setParkingConstructionCostPerSpace,
-										saleSetter: setParkingSalePricePerSpace, icon: <Car className="w-4 h-4 text-zinc-500" />
+										saleSetter: setParkingSalePricePerSpace, icon: <Car className="w-4 h-4 text-muted" />
 									}].map((row, i) => {
 										return (<ConstructionAndSalesParams
 												title={row.title} constructionDefault={row.constructionDefault}
@@ -219,23 +207,23 @@ export function FinancialParams() {
           </Card>
 
           {/* Земля и доп расходы */}
-          <Card className="bg-zinc-950 border-zinc-800">
+          <Card className="bg-background border-border">
             <CardHeader>
-              <CardTitle className="text-lg text-zinc-200">Земля и дополнительные расходы</CardTitle>
+              <CardTitle className="text-lg text-primary">Земля и дополнительные расходы</CardTitle>
             </CardHeader>
 
             <CardContent className="flex flex-col gap-y-4">
 							{/* Стоимость земли */}
-              <div className="flex gap-x-6 justify-between">
-								<label className="text-sm text-zinc-400">Стоимость земельного участка</label>
+              <div className="flex gap-x-6 justify-between items-center">
+								<label className="text-muted">Стоимость земельного участка</label>
 								<div className="relative">
 									<Input
 										type="number"
 										defaultValue={ landCost }
-										className="bg-zinc-900 border-zinc-800 text-zinc-100 pr-8"
+										className="bg-input border-border text-primary pr-8"
 										onChange={ (ev) => setLandCost(ev.currentTarget.valueAsNumber) }
 									/>
-									<span className="absolute right-3 top-2 text-zinc-500 text-sm">
+									<span className="absolute right-3 top-2 text-muted text-sm">
 										{ ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 									</span>
                 </div>
@@ -243,9 +231,11 @@ export function FinancialParams() {
 
 							{/* Дополнительные расходы */}
 							<div className="flex flex-col gap-y-4">
-								<div className="flex gap-x-6 justify-between">
-									<label className="self-center  text-zinc-400">Дополнительные расходы</label>
+								<div className="flex gap-x-6 justify-between items-center">
+									<label className="text-muted">Дополнительные расходы</label>
 									<Button
+										variant={"outline"}
+										className="hover:text-secondary"
 										onClick={ () => setAdditionalCosts([...additionalCosts, {name: "", amount: Number.NaN}]) }
 									>
 										Добавить
@@ -256,11 +246,13 @@ export function FinancialParams() {
 										return (
 											<form key={idx} className="flex gap-x-6 justify-between">
 												<Input
+													className="bg-input text-primary placeholder:text-primary"
 													placeholder="Тип расходов"
 													defaultValue={ val.name.length === 0 ? undefined : val.name }
 													onChange={ (ev) => additionalCosts[idx]!.name = ev.currentTarget.value }
 												/>
 												<Input
+													className="bg-input text-primary placeholder:text-primary"
 													type="number"
 													placeholder="Значение"
 													defaultValue={ Number.isNaN(val.amount) ? undefined : val.amount }
@@ -278,25 +270,23 @@ export function FinancialParams() {
 										)
 									})}
 							</div>
-
-              <p className="text-xs text-zinc-500 mt-4">Проектирование, благоустройство и инфраструктура. Земля учитывается отдельной строкой.</p>
             </CardContent>
           </Card>
 
           {/* Распределение по годам */}
-          <Card className="bg-zinc-950 border-zinc-800">
+          <Card className="bg-background border-border">
 						{/* Селектор */}
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg text-zinc-200">Распределение по периодам</CardTitle>
+              <CardTitle className="text-lg text-primary">Распределение по периодам</CardTitle>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-zinc-400">Срок проекта</span>
+                <span className="text-sm text-muted">Срок проекта</span>
                 <Select
 									defaultValue={ periodType }
 									onValueChange={ (val) => {
 										setPeriodType(val)
 									} }
 								>
-                  <SelectTrigger className="w-fit bg-zinc-900 border-zinc-800 text-zinc-100 h-8">
+                  <SelectTrigger className="w-fit bg-popover border-border text-primary h-8">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -318,16 +308,16 @@ export function FinancialParams() {
 						{/* Распределение */}
             <CardContent>
               <div className="w-full text-sm">
-                <div className="grid grid-cols-3 py-2 border-b border-zinc-800 text-zinc-500 font-medium">
+                <div className="grid grid-cols-3 py-2 border-b border-table-border text-muted font-medium">
                   <div>Период</div>
                   <div className="text-center">Доля затрат</div>
                   <div className="text-center">Доля поступлений</div>
                 </div>
                 {periods.map((row, i) => (
-                  <form key={i} className="grid grid-cols-3 py-3 border-b border-zinc-800/50 items-center">
-                    <div className="text-zinc-300">
+                  <form key={i} className="grid grid-cols-3 py-3 border-b border-border items-center">
+                    <label className="text-primary">
 											{ ZodSchedule.shape.periodType.meta()![periodType]!.Singular } {i + 1}
-										</div>
+										</label>
 
                     <div className="px-4">
 											<Input
@@ -336,7 +326,7 @@ export function FinancialParams() {
 												min={ 0 }
 												max={ 100 }
 												placeholder="0%"
-												className="bg-zinc-900 border-zinc-800 text-zinc-100 text-center h-8"
+												className="bg-input border-border text-primary text-center h-8"
 												onChange={ (ev) => {
 													periods[i]!.costShare = ev.currentTarget.valueAsNumber
 													setCostShareSum(periods
@@ -355,7 +345,7 @@ export function FinancialParams() {
 												min={ 0 }
 												max={ 100 }
 												placeholder="0%"
-												className="bg-zinc-900 border-zinc-800 text-zinc-100 text-center h-8"
+												className="bg-input border-border text-primary text-center h-8"
 												onChange={ (ev) => {
 													periods[i]!.revenueShare = ev.currentTarget.valueAsNumber
 													setRevenueShareSum(periods
@@ -370,29 +360,33 @@ export function FinancialParams() {
                 ))}
 
 								<div className="grid grid-cols-3 py-3 items-center font-medium">
-									<span className="text-zinc-200">Итого</span>
-									<span className="text-center text-zinc-200">
+									<span className="text-primary">Итого</span>
+									<span className="text-center text-primary">
 										{ costShareSum }	%
 									</span>
-									<span className="text-center text-zinc-200">
+									<span className="text-center text-primary">
 										{ revenueShareSum }	%
 									</span>
 
 								</div>
               </div>
 
-              <div className="flex justify-between items-center gap-2 text-sm text-zinc-500 mt-4">
-								<span className="flex items-center gap-2 text-zinc-300">
+              <div className="flex justify-between items-center gap-2 text-sm mt-4">
+								<span className="flex items-center gap-2 text-primary">
 									{
 										costShareSum === 100 && revenueShareSum === 100
-										? <CircleCheck className="w-4 h-4 text-green-300" />
-										: <CircleX className="w-4 h-4 text-red-500" />
+										? <CircleCheck className="w-4 h-4 text-chart-2" />
+										: <CircleX className="w-4 h-4 text-chart-1" />
 									}
 									Затраты и поступления распределены на 100%
 								</span>
-								<Button onClick={ () => {
-									setPeriods([...periods, { year: periods.length + 1, costShare: Number.NaN, revenueShare: Number.NaN }])
-								} }>
+								<Button
+									variant={"outline"}
+									className="hover:text-secondary"
+									onClick={ () => {
+										setPeriods([...periods, { year: periods.length + 1, costShare: Number.NaN, revenueShare: Number.NaN }])
+									} }
+								>
 									Добавить
 								</Button>
               </div>
@@ -402,53 +396,55 @@ export function FinancialParams() {
 
         {/* Сводка модели */}
         <div>
-          <Card className="bg-zinc-900 border-zinc-800 sticky top-2.5">
+          <Card className="bg-background border-border sticky top-11">
             <CardHeader>
-              <CardTitle className="text-lg text-zinc-200">Сводка модели</CardTitle>
+              <CardTitle className="text-lg text-primary">Сводка модели</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between text-zinc-400">
+                <div className="flex justify-between text-muted">
                   <span>Общие затраты</span>
-                  <span className="text-zinc-100 font-medium">
+                  <span className="text-accent font-medium">
 										{ (totalCost / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 									</span>
                 </div>
-                <div className="flex justify-between text-zinc-400">
+
+                <div className="flex justify-between text-muted">
                   <span>Выручка</span>
-                  <span className="text-zinc-100 font-medium">
+                  <span className="text-accent font-medium">
 										{ (totalRevenue / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 									</span>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-zinc-800">
-                <span className="text-sm text-zinc-400 mb-1 block">
+              <div className="pt-4 border-t border-border/1000">
+                <span className="text-sm text-muted mb-1 block">
 									Прибыль проекта
 								</span>
-                <span className="text-3xl font-bold text-zinc-100">
+                <span className="text-3xl font-bold text-accent">
 									{ ((totalRevenue - totalCost) / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 								</span>
               </div>
 
-              <div className="space-y-3 text-sm pt-4 border-t border-zinc-800">
-                <div className="flex justify-between text-zinc-400">
+              <div className="space-y-3 text-sm pt-4 border-t border-border/1000">
+                <div className="flex justify-between text-muted">
                   <span>Возврат инвестиций</span>
-                  <span className="text-zinc-100 font-medium">
+                  <span className="text-accent font-medium">
 										{ ((totalRevenue - totalCost) / (totalCost === 0 ? 1 : totalCost) * 100).toFixed(2) } %
 									</span>
                 </div>
-                <div className="flex justify-between text-zinc-400">
+                <div className="flex justify-between text-muted">
                   <span>Рентабельность продаж</span>
-                  <span className="text-zinc-100 font-medium">
+                  <span className="text-accent font-medium">
 										{ ((totalRevenue - totalCost) / (totalRevenue === 0 ? 1 : totalRevenue) * 100).toFixed(2) } %
 									</span>
                 </div>
               </div>
 
               <Button
-								className="w-full bg-orange-500 hover:bg-orange-600 text-white gap-2 mt-4"
+								variant={"destructive"}
+								className="w-full bg-accent hover:text-secondary gap-2 mt-4"
 								onClick={ onCalculateClicked }
 							>
                 Рассчитать модель <ArrowRight className="w-4 h-4" />
@@ -456,12 +452,12 @@ export function FinancialParams() {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </main>
 
-      <div className="flex justify-between items-center pt-8 border-t border-zinc-800 mt-8">
+      <footer className="flex justify-between items-center pt-8 border-t border-border mt-8">
         <Button
 					variant="outline"
-					className="text-zinc-400 gap-2 hover:text-zinc-100"
+					className="text-muted gap-2 hover:text-secondary"
 					onClick={ onToInitialDataClicked }
 				>
           <ArrowLeft className="w-4 h-4" />
@@ -469,13 +465,14 @@ export function FinancialParams() {
         </Button>
 
         <Button
-					className="bg-orange-500 hover:bg-orange-600 text-white gap-2"
+					variant={"destructive"}
+					className="bg-accent hover:text-secondary gap-2"
 					onClick={ onToResultsClicked }
 				>
           Показать результаты
 					<ArrowRight className="w-4 h-4" />
         </Button>
-      </div>
+      </footer>
     </div>
   );
 }
