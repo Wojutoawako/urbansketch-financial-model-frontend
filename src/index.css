@@ -2,11 +2,11 @@
 
 @layer base {
   :root {
-    @apply font-sans bg-background;
+    @apply font-sans bg-background select-none;
   }
 
 	.dark {
-		@apply font-sans bg-background;
+		@apply font-sans bg-background select-none;
 	}
 }
 
