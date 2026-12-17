@@ -1,8 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CircleCheck, PenLine, ArrowRight, LayoutGrid, Database, CircleAlert, X } from "lucide-react";
+import { CircleCheck, PenLine, ArrowRight, Database, CircleAlert, X } from "lucide-react";
 import { useState } from "react";
 import { ZodQuantites } from "@/types/zod";
 import { useMockData, useSharedModel } from "../Startup";
@@ -10,15 +9,11 @@ import { useNavigate } from "react-router";
 import { useActiveTab } from "@/components/layout/Sidebar";
 
 export function InitialData() {
-	const mock = useMockData()
 	const nav = useNavigate()
 	const tab = useActiveTab()
 
 	const data = useSharedModel()
 	const currentConcept = data
-
-	const [conceptId, setConceptId] = useState(mock[0]?.Id)
-	// const currentConcept = mock.find(el => el.Id === conceptId)
 
 	const [residentialConstructionArea, setResidentialConstructionArea] =
 		useState<number>(data.quantities.residentialConstructionArea)
@@ -45,52 +40,6 @@ export function InitialData() {
 
   return (
     <div className="p-8 space-y-6">
-			{/* Вынести переключатель в header */}
-      <div className="
-				flex
-				items-center
-				gap-4
-				bg-zinc-900/50
-				p-4
-				rounded-lg
-				border
-				border-zinc-800"
-			>
-        <div className="bg-orange-500/20 p-2 rounded-md">
-					<LayoutGrid className="w-5 h-5 text-orange-500" />
-        </div>
-        <div>
-          <div className="text-xs text-zinc-400">Вариант застройки</div>
-          <Select defaultValue={conceptId} onValueChange={setConceptId} >
-            <SelectTrigger
-							className="
-								border-none
-								bg-transparent
-								h-auto
-								p-4
-								text-base
-								font-semibold
-								text-zinc-100
-								focus:ring-0"
-						>
-              <SelectValue placeholder="Выберите вариант" />
-            </SelectTrigger>
-						{/* Выбор варианта застройки */}
-            <SelectContent>
-							{mock.map((el, i) => {
-								return (
-									<SelectItem key={i} value={el.Id} >{el.Id} · {el.Name}</SelectItem>
-								);
-							})}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="ml-auto flex items-center gap-2 text-sm text-zinc-400">
-          <CircleCheck className="w-4 h-4" />
-					<span>Демонстрационные данные</span>
-        </div>
-      </div>
-
       <header className="flex items-center justify-between mt-8">
         <div>
           <h2 className="text-xl font-semibold text-primary">
