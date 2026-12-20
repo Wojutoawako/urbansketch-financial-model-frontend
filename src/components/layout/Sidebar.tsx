@@ -1,4 +1,4 @@
-import { Building2, FileTextIcon, ChartColumn, ChartPie, Scale } from "lucide-react";
+import { FileTextIcon, ChartColumn, ChartPie, Scale } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createContext, useContext, useState } from "react";
 import { InitialData } from "@/pages/home/InitialData";
