@@ -3,12 +3,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowRight, ArrowLeft, Building2, Store, Car, CircleCheck, CircleX } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { type Period, type AdditionalCost } from "@/types";
 import { ZodAssumptions, ZodFinancialModelInput, ZodSchedule } from "@/types/zod";
 import { useSharedModel } from "../Startup";
 import { useActiveTab } from "@/components/layout/Sidebar";
 import { useResults } from "@/App";
+import { useDebouncedAsyncEffect } from "rooks";
 
 function ConstructionAndSalesParams({title, constructionDefault,
 	saleDefault, constructionSetter, saleSetter, icon}) {
@@ -65,30 +66,33 @@ export function FinancialParams() {
 		revenueShare: p.revenueShare * 100
 	})))
 
-	// Displayed and intermediate values
-	const [costShareSum, setCostShareSum] = useState(0)
-	const [revenueShareSum, setRevenueShareSum] = useState(0)
+	// Displayed values
+	const [costShareSum, setCostShareSum] =
+		useState(periods.map(el => el.costShare).reduce((prv, crt) => prv + crt))
+	const [revenueShareSum, setRevenueShareSum] =
+		useState(periods.map(el => el.revenueShare).reduce((prv, crt) => prv + crt))
+
 	const [additionalCostsSum, setAdditionalCostsSum] = useState(0)
 
-	// Total cost cached
-	const totalCost = useMemo(() =>
-		residentialConstructionCostPerSqm * data.quantities.residentialConstructionArea
-			+ commercialConstructionCostPerSqm * data.quantities.commercialConstructionArea
-			+ parkingConstructionCostPerSpace * data.quantities.parkingConstructionSpaces
-			+ landCost
-			+ additionalCosts
-				.filter(el => !Number.isNaN(el.amount))
-				.map(val => val.amount)
-				.reduce((prv, crt) => prv + crt, 0)
-	, [residentialConstructionCostPerSqm, commercialConstructionCostPerSqm,
-		parkingConstructionCostPerSpace, landCost, additionalCostsSum])
+	// // Total cost cached
+	// const totalCost = useMemo(() =>
+	// 	residentialConstructionCostPerSqm * data.quantities.residentialConstructionArea
+	// 		+ commercialConstructionCostPerSqm * data.quantities.commercialConstructionArea
+	// 		+ parkingConstructionCostPerSpace * data.quantities.parkingConstructionSpaces
+	// 		+ landCost
+	// 		+ additionalCosts
+	// 			.filter(el => !Number.isNaN(el.amount))
+	// 			.map(val => val.amount)
+	// 			.reduce((prv, crt) => prv + crt, 0)
+	// , [residentialConstructionCostPerSqm, commercialConstructionCostPerSqm,
+	// 	parkingConstructionCostPerSpace, landCost, additionalCostsSum])
 
-	// Total revenue cached
-	const totalRevenue = useMemo(() =>
-			residentialSalePricePerSqm * data.quantities.residentialSaleArea
-			+ commercialSalePricePerSqm * data.quantities.commercialSaleArea
-			+ parkingSalePricePerSpace * data.quantities.parkingSaleSpaces
-	, [residentialSalePricePerSqm, commercialSalePricePerSqm, parkingSalePricePerSpace])
+	// // Total revenue cached
+	// const totalRevenue = useMemo(() =>
+	// 		residentialSalePricePerSqm * data.quantities.residentialSaleArea
+	// 		+ commercialSalePricePerSqm * data.quantities.commercialSaleArea
+	// 		+ parkingSalePricePerSpace * data.quantities.parkingSaleSpaces
+	// , [residentialSalePricePerSqm, commercialSalePricePerSqm, parkingSalePricePerSpace])
 
 	// Update shared model assumptions
 	data.assumptions.additionalCosts = additionalCosts
@@ -113,7 +117,7 @@ export function FinancialParams() {
 			}
 		})
 
-	const onCalculateClicked = async () => {
+	const recalculateResult = async () => {
 		const validation = ZodFinancialModelInput.safeParse(
 			{
 				quantities: data.quantities,
@@ -144,8 +148,18 @@ export function FinancialParams() {
 	}
 
 	const onToResultsClicked = () => {
+		recalculateResult()
 		tab?.switchTab("results")
 	}
+
+	useDebouncedAsyncEffect(recalculateResult,
+		[
+			residentialConstructionCostPerSqm, residentialSalePricePerSqm,
+			commercialConstructionCostPerSqm, commercialSalePricePerSqm,
+			parkingConstructionCostPerSpace, parkingSalePricePerSpace,
+			currency, landCost, additionalCosts.map(el => el.amount).reduce((prv, crt) => prv + crt)
+		],
+	2000)
 
   return (
     <div className="p-8 space-y-6">
@@ -406,14 +420,14 @@ export function FinancialParams() {
                 <div className="flex justify-between text-muted">
                   <span>Общие затраты</span>
                   <span className="text-accent font-medium">
-										{ (totalCost / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
+										{ ((results.results?.costs.total ?? 0) / ZodAssumptions.shape.currency.meta()![currency]!.Divider).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 									</span>
                 </div>
 
                 <div className="flex justify-between text-muted">
                   <span>Выручка</span>
                   <span className="text-accent font-medium">
-										{ (totalRevenue / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
+										{ ((results.results?.revenue.total ?? 0) / ZodAssumptions.shape.currency.meta()![currency]!.Divider).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 									</span>
                 </div>
               </div>
@@ -423,7 +437,7 @@ export function FinancialParams() {
 									Прибыль проекта
 								</span>
                 <span className="text-3xl font-bold text-accent">
-									{ ((totalRevenue - totalCost) / 1_000_000).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
+									{ ((results.results?.profit ?? 0) / ZodAssumptions.shape.currency.meta()![currency]!.Divider).toFixed(2) } млн { ZodAssumptions.shape.currency.meta()![currency]!.Sign }
 								</span>
               </div>
 
@@ -431,13 +445,13 @@ export function FinancialParams() {
                 <div className="flex justify-between text-muted">
                   <span>Возврат инвестиций</span>
                   <span className="text-accent font-medium">
-										{ ((totalRevenue - totalCost) / (totalCost === 0 ? 1 : totalCost) * 100).toFixed(2) } %
+										{ (results.results?.roiPercent ?? 0).toFixed(2) } %
 									</span>
                 </div>
                 <div className="flex justify-between text-muted">
                   <span>Рентабельность продаж</span>
                   <span className="text-accent font-medium">
-										{ ((totalRevenue - totalCost) / (totalRevenue === 0 ? 1 : totalRevenue) * 100).toFixed(2) } %
+										{ (results.results?.salesMarginPercent ?? 0).toFixed(2) } %
 									</span>
                 </div>
               </div>
@@ -445,9 +459,9 @@ export function FinancialParams() {
               <Button
 								variant={"destructive"}
 								className="w-full bg-accent hover:text-secondary gap-2 mt-4"
-								onClick={ onCalculateClicked }
+								onClick={ onToResultsClicked }
 							>
-                Рассчитать модель <ArrowRight className="w-4 h-4" />
+                Показать результаты <ArrowRight className="w-4 h-4" />
               </Button>
             </CardContent>
           </Card>
