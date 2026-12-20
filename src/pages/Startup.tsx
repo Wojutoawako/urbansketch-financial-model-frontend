@@ -1,11 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useMemo, useState } from "react";
 import type { FinancialModelInput, Quantites } from "@/types";
 
 import logo from "@/logo.svg";
 import { useNavigate } from "react-router";
+import { ZodQuantites } from "@/types/zod";
 
 export interface Concept {
 	Name: string
@@ -64,19 +65,27 @@ const SharedModel = createContext<FinancialModelInput>({
 })
 
 export function Startup() {
-	const [disabled, setDisabled] = useState(true);
-	const [file, setFile] = useState<File | undefined>(undefined)
 	const model = useContext(SharedModel)
+	const [file, setFile] = useState<File | undefined>(undefined)
 	const nav = useNavigate()
+
+	const [residentialSaleArea, setResidentialSaleArea] = useState(0)
+	const [residentialConstructionArea, setResidentialConstructionArea] = useState(0)
+	const [commercialSaleArea, setCommercialSaleArea] = useState(0)
+	const [commercialConstructionArea, setCommercialConstructionArea] = useState(0)
+	const [parkingSaleSpaces, setParkingSaleSpaces] = useState(0)
+	const [parkingConstructionSpaces, setParkingConstructionSpaces] = useState(0)
+
+	const [fileSubmitDisabled, setFileSubmitDisabled] = useState(true);
 
 	function onReportUpload(event: React.ChangeEvent<HTMLInputElement>) {
 		console.log(`Upload ${event.target.files?.item(0)?.name}`);
 
 		setFile(event.currentTarget.files![0])
-		setDisabled(false);
+		setFileSubmitDisabled(false);
 	}
 
-	async function submitFileUpload(ev: React.SubmitEvent<HTMLFormElement>) {
+	const submitFileUpload = async (ev: React.SubmitEvent<HTMLFormElement>) => {
 		ev.preventDefault()
 
 		const fd = new FormData()
@@ -102,46 +111,117 @@ export function Startup() {
 		nav("/home")
 	}
 
+	const submitForm = (ev: React.SubmitEvent<HTMLFormElement>) => {
+		ev.preventDefault()
+
+		model.quantities = {
+			residentialSaleArea: residentialSaleArea,
+			residentialConstructionArea: residentialConstructionArea,
+			commercialSaleArea: commercialSaleArea,
+			commercialConstructionArea: commercialConstructionArea,
+			parkingSaleSpaces: parkingSaleSpaces,
+			parkingConstructionSpaces: parkingConstructionSpaces
+		}
+
+		nav("/home")
+	}
+
 	return (
 		<div className="flex flex-col h-screen items-center container mx-auto p-8 text-center relative z-10">
-      <div className="flex justify-center items-center gap-8 mb-8">
-        <img
-          src={logo}
-          alt="Bun Logo"
-          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#646cffaa] scale-120"
-        />
-      </div>
-      <Card className="w-[40%]">
+      <Card className="w-fit">
         <CardHeader className="gap-4">
           <CardTitle className="text-3xl font-bold text-primary">Финансовая модель</CardTitle>
           <CardDescription>
-            Загрузите файл ТЭП концепции (JSON) для начала
+            Загрузите файл ТЭП концепции (JSON) или введите ТЭП вручную
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form
-						className="flex gap-4"
-						onSubmit={ (ev) => {
-							submitFileUpload(ev)
-						} }
-					>
-            <Input
-							name="file"
-							type="file"
-							accept=".json"
-							title="Загрузите файл ТЭП концепции (.json) для начала"
-							required
-							onChange={ onReportUpload }
-						/>
 
-            <Button
-							type="submit"
-							variant="outline"
-							disabled={ disabled }
-						>
-              Продолжить
-            </Button>
-          </form>
+        <CardContent className="flex gap-x-4 justify-evenly">
+					<Card className="flex-1 h-fit">
+						<CardContent>
+							<form
+								className="flex gap-4"
+								onSubmit={ (ev) => {
+									submitFileUpload(ev)
+								} }
+							>
+								<Input
+									className="bg-input text-primary"
+									name="file"
+									type="file"
+									accept=".json"
+									title="Загрузите файл ТЭП концепции (.json) для начала"
+									required
+									onChange={ onReportUpload }
+								/>
+
+								<Button
+									type="submit"
+									variant="outline"
+									disabled={ fileSubmitDisabled }
+								>
+									Продолжить
+								</Button>
+							</form>
+						</CardContent>
+					</Card>
+
+					<Card className="flex-1 h-fit">
+						<CardContent>
+							<form className="flex gap-4" onSubmit={ submitForm }>
+								<div className="flex flex-wrap gap-4">
+									<Input
+										className="bg-input text-primary placeholder:text-primary"
+										placeholder={`${ZodQuantites.shape.residentialSaleArea.meta()!.Name as string}, ${ZodQuantites.shape.residentialSaleArea.meta()!.Unit as string}`}
+										type="number"
+										onChange={ (ev) => setResidentialSaleArea(ev.currentTarget.valueAsNumber) }
+									/>
+
+									<Input
+										className="bg-input text-primary placeholder:text-primary"
+										placeholder={`${ZodQuantites.shape.residentialConstructionArea.meta()!.Name as string}, ${ZodQuantites.shape.residentialConstructionArea.meta()!.Unit as string}`}
+										type="number"
+										onChange={ (ev) => setResidentialConstructionArea(ev.currentTarget.valueAsNumber) }
+									/>
+
+									<Input
+										className="bg-input text-primary placeholder:text-primary"
+										placeholder={`${ZodQuantites.shape.commercialSaleArea.meta()!.Name as string}, ${ZodQuantites.shape.commercialSaleArea.meta()!.Unit as string}`}
+										type="number"
+										onChange={ (ev) => setCommercialSaleArea(ev.currentTarget.valueAsNumber) }
+									/>
+
+									<Input
+										className="bg-input text-primary placeholder:text-primary"
+										placeholder={`${ZodQuantites.shape.commercialConstructionArea.meta()!.Name as string}, ${ZodQuantites.shape.commercialConstructionArea.meta()!.Unit as string}`}
+										type="number"
+										onChange={ (ev) => setCommercialConstructionArea(ev.currentTarget.valueAsNumber) }
+									/>
+
+									<Input
+										className="bg-input text-primary placeholder:text-primary"
+										placeholder={`${ZodQuantites.shape.parkingSaleSpaces.meta()!.Name as string}, ${ZodQuantites.shape.parkingSaleSpaces.meta()!.Unit as string}`}
+										type="number"
+										onChange={ (ev) => setParkingSaleSpaces(ev.currentTarget.valueAsNumber) }
+									/>
+
+									<Input
+										className="bg-input text-primary placeholder:text-primary"
+										placeholder={`${ZodQuantites.shape.parkingConstructionSpaces.meta()!.Name as string}, ${ZodQuantites.shape.parkingConstructionSpaces.meta()!.Unit as string}`}
+										type="number"
+										onChange={ (ev) => setParkingConstructionSpaces(ev.currentTarget.valueAsNumber) }
+									/>
+								</div>
+
+								<Button
+									type="submit"
+									variant="outline"
+								>
+									Продолжить
+								</Button>
+							</form>
+						</CardContent>
+					</Card>
         </CardContent>
       </Card>
     </div>
