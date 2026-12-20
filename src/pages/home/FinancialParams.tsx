@@ -68,31 +68,9 @@ export function FinancialParams() {
 
 	// Displayed values
 	const [costShareSum, setCostShareSum] =
-		useState(periods.map(el => el.costShare).reduce((prv, crt) => prv + crt))
+		useState(periods.map(el => el.costShare).reduce((prv, crt) => prv + crt, 0))
 	const [revenueShareSum, setRevenueShareSum] =
-		useState(periods.map(el => el.revenueShare).reduce((prv, crt) => prv + crt))
-
-	const [additionalCostsSum, setAdditionalCostsSum] = useState(0)
-
-	// // Total cost cached
-	// const totalCost = useMemo(() =>
-	// 	residentialConstructionCostPerSqm * data.quantities.residentialConstructionArea
-	// 		+ commercialConstructionCostPerSqm * data.quantities.commercialConstructionArea
-	// 		+ parkingConstructionCostPerSpace * data.quantities.parkingConstructionSpaces
-	// 		+ landCost
-	// 		+ additionalCosts
-	// 			.filter(el => !Number.isNaN(el.amount))
-	// 			.map(val => val.amount)
-	// 			.reduce((prv, crt) => prv + crt, 0)
-	// , [residentialConstructionCostPerSqm, commercialConstructionCostPerSqm,
-	// 	parkingConstructionCostPerSpace, landCost, additionalCostsSum])
-
-	// // Total revenue cached
-	// const totalRevenue = useMemo(() =>
-	// 		residentialSalePricePerSqm * data.quantities.residentialSaleArea
-	// 		+ commercialSalePricePerSqm * data.quantities.commercialSaleArea
-	// 		+ parkingSalePricePerSpace * data.quantities.parkingSaleSpaces
-	// , [residentialSalePricePerSqm, commercialSalePricePerSqm, parkingSalePricePerSpace])
+		useState(periods.map(el => el.revenueShare).reduce((prv, crt) => prv + crt, 0))
 
 	// Update shared model assumptions
 	data.assumptions.additionalCosts = additionalCosts
@@ -152,12 +130,13 @@ export function FinancialParams() {
 		tab?.switchTab("results")
 	}
 
+	// Update results on changed inputs
 	useDebouncedAsyncEffect(recalculateResult,
 		[
 			residentialConstructionCostPerSqm, residentialSalePricePerSqm,
 			commercialConstructionCostPerSqm, commercialSalePricePerSqm,
 			parkingConstructionCostPerSpace, parkingSalePricePerSpace,
-			currency, landCost, additionalCosts.map(el => el.amount).reduce((prv, crt) => prv + crt)
+			currency, landCost, additionalCosts.map(el => el.amount).reduce((prv, crt) => prv + crt, 0)
 		],
 	2000)
 
@@ -272,12 +251,6 @@ export function FinancialParams() {
 													defaultValue={ Number.isNaN(val.amount) ? undefined : val.amount }
 													onChange={ (ev) => {
 														additionalCosts[idx]!.amount = ev.currentTarget.valueAsNumber
-														setAdditionalCostsSum(
-															additionalCosts
-															.filter(el => !Number.isNaN(el.amount))
-															.map(val => val.amount)
-															.reduce((prv, crt) => prv + crt, 0)
-														)
 													} }
 												/>
 											</form>
