@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import type { FinancialModelInput, Quantites } from "@/types";
-
-import logo from "@/logo.svg";
 import { useNavigate } from "react-router";
 import { ZodQuantites } from "@/types/zod";
+import { usePromise } from "rooks";
+import { Copy, FilePen, Trash2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export interface Concept {
 	Name: string
@@ -66,6 +67,7 @@ const SharedModel = createContext<FinancialModelInput>({
 
 export function Startup() {
 	const model = useContext(SharedModel)
+
 	const [file, setFile] = useState<File | undefined>(undefined)
 	const nav = useNavigate()
 
@@ -126,8 +128,39 @@ export function Startup() {
 		nav("/home")
 	}
 
+	// Models card
+	const [models, setModels] = useState<any[] | undefined>(undefined)
+	const [modelSearchValue, setModelSearchValue] = useState<string | undefined>(undefined)
+	const [modelSortValue, setModelSortValue] = useState("name")
+
+	const updateModels = async () => {
+		const response = await fetch("http://localhost:5207/api/financial-models", {
+			method: "GET"
+		})
+
+		if (response.ok) {
+			setModels(JSON.parse(await response.text()))
+		}
+	}
+
+	usePromise(updateModels)
+
+	const onDeleteModelClicked = async (id: string) => {
+		const response = await fetch(`http://localhost:5207/api/financial-models/${id}`, {
+			method: "DELETE"
+		})
+
+		if (response.ok) {
+			await updateModels()
+		}
+	}
+
+	const toLocaleDateTimeString = (date: Date) => {
+		return `${date.toLocaleDateString()}, ${date.toLocaleTimeString()}`
+	}
+
 	return (
-		<div className="flex flex-col h-screen items-center container mx-auto p-8 text-center relative z-10">
+		<div className="flex flex-col gap-4 h-screen items-center container mx-auto p-8 text-center relative z-10">
       <Card className="w-fit">
         <CardHeader className="gap-4">
           <CardTitle className="text-3xl font-bold text-primary">Финансовая модель</CardTitle>
@@ -136,7 +169,7 @@ export function Startup() {
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="flex gap-x-4 justify-evenly">
+        <CardContent className="flex flex-wrap gap-4 justify-evenly">
 					<Card className="flex-1 h-fit">
 						<CardContent>
 							<form
@@ -158,6 +191,7 @@ export function Startup() {
 								<Button
 									type="submit"
 									variant="outline"
+									className="hover:text-secondary"
 									disabled={ fileSubmitDisabled }
 								>
 									Продолжить
@@ -216,6 +250,7 @@ export function Startup() {
 								<Button
 									type="submit"
 									variant="outline"
+									className="hover:text-secondary"
 								>
 									Продолжить
 								</Button>
@@ -224,6 +259,158 @@ export function Startup() {
 					</Card>
         </CardContent>
       </Card>
+
+			{
+				models?.length === 0 || models !== undefined
+				&&
+				// Saved models to load
+				<Card className="flex flex-col w-full">
+					<CardHeader className="flex self-center justify-between w-[96%] border-b">
+						<CardTitle className="text-3xl font-bold text-primary">
+							Сохранённые модели
+						</CardTitle>
+
+						<div className="flex gap-4">
+							<Input
+								placeholder="Поиск..."
+								className="w-fit bg-input placeholder:text-primary"
+								onChange={(ev) => setModelSearchValue(ev.currentTarget.value)}
+							/>
+
+							<Select onValueChange={setModelSortValue} defaultValue="name">
+								<SelectTrigger>
+									<SelectValue placeholder="Сортировка..." />
+								</SelectTrigger>
+
+								<SelectContent>
+									<SelectItem value="update">
+										По дате обновления
+									</SelectItem>
+									<SelectItem value="name">
+										По названию
+									</SelectItem>
+									<SelectItem value="profit">
+										По прибыльности
+									</SelectItem>
+									<SelectItem value="roi">
+										По возврату инвестиций
+									</SelectItem>
+								</SelectContent>
+							</Select>
+						</div>
+					</CardHeader>
+
+					<CardContent>
+						{
+							models
+								?.sort((a, b) => {
+									switch (modelSortValue) {
+										case "name":
+											return a.conceptName > b.conceptName ? 1 : -1
+										case "update":
+											return Date.parse(a.updatedAtUtc) > Date.parse(b.updatedAtUtc) ? 1 : -1
+										case "profit":
+											return 0
+										case "name":
+											return 0
+										default:
+											return 0;
+									}
+								})
+								?.filter(el => {
+									if (!modelSearchValue) {
+										return true
+									}
+
+									const lowered = modelSearchValue!.toLowerCase()
+
+									return (el.conceptName as string).includes(lowered)
+										|| (el.projectName as string).includes(lowered)
+										|| toLocaleDateTimeString(new Date(Date.parse(el.updatedAtUtc))).includes(lowered)
+								})
+								?.map((el) => {
+									return (
+										<div key={ el.id }
+											className="
+												flex
+												gap-4
+												justify-between
+												items-center
+												not-first:pt-4
+												not-last:pb-4
+												not-last:border-b
+												not-last:border-border
+											"
+										>
+											{/* Title & description */}
+											<div className="flex flex-col items-start">
+												<h1 className="text-lg font-bold">{ el.projectName } - { el.conceptName }</h1>
+												<span className="text-muted">{ el.name }</span>
+											</div>
+
+											{/* Profits (placeholders used) */}
+											<div className="flex flex-col items-start">
+												<span className="text-muted">Прибыль</span>
+												<span className="text-primary font-bold">100 млн. ₽</span>
+											</div>
+
+											{/* ROI (placeholders used) */}
+											<div className="flex flex-col items-start">
+												<span className="text-muted">ROI</span>
+												<span className="text-primary font-bold">97 %</span>
+											</div>
+
+											{/* Last update time */}
+											<div className="flex flex-col items-start">
+												<span className="text-muted">Обновлено</span>
+												<span className="text-primary">{ toLocaleDateTimeString(new Date(Date.parse(el.updatedAtUtc))) }</span>
+											</div>
+
+											{/* Control buttons */}
+											<div className="flex gap-4">
+												<Button
+													variant={"destructive"}
+													className="flex items-center gap-2 bg-accent text-secondary"
+												>
+													<FilePen className="size-4" />
+													Открыть
+												</Button>
+
+												<Button
+													variant={"outline"}
+													className="
+														flex
+														items-center
+														gap-2
+														text-primary
+														hover:text-secondary
+													"
+												>
+													<Copy className="size-4" />
+													Дублировать
+												</Button>
+
+												<Button
+													size={"icon"}
+													variant={"outline"}
+													className="
+														text-destructive
+														border-destructive
+														hover:bg-destructive
+														hover:text-secondary
+													"
+													onClick={ () => onDeleteModelClicked(el.id) }
+												>
+													<Trash2 className="size-4" />
+												</Button>
+											</div>
+										</div>
+									)
+								})
+						}
+					</CardContent>
+				</Card>
+			}
     </div>
 	);
 }
