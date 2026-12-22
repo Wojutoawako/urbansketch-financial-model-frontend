@@ -289,6 +289,9 @@ export function Startup() {
 									<SelectItem value="name">
 										По названию
 									</SelectItem>
+									<SelectItem value="project">
+										По проекту
+									</SelectItem>
 									<SelectItem value="profit">
 										По прибыльности
 									</SelectItem>
@@ -305,6 +308,8 @@ export function Startup() {
 							models
 								?.sort((a, b) => {
 									switch (modelSortValue) {
+										case "project":
+												return a.projectName > b.projectName ? 1 : -1
 										case "name":
 											return a.conceptName > b.conceptName ? 1 : -1
 										case "update":
@@ -326,6 +331,7 @@ export function Startup() {
 
 									return (el.conceptName as string).includes(lowered)
 										|| (el.projectName as string).includes(lowered)
+										|| (el.name as string).includes(lowered)
 										|| toLocaleDateTimeString(new Date(Date.parse(el.updatedAtUtc))).includes(lowered)
 								})
 								?.map((el) => {
@@ -344,7 +350,9 @@ export function Startup() {
 										>
 											{/* Title & description */}
 											<div className="flex flex-col items-start">
-												<h1 className="text-lg font-bold">{ el.projectName } - { el.conceptName }</h1>
+												<h1 className="text-lg font-bold">
+													{ el.projectName } - { el.conceptName }
+												</h1>
 												<span className="text-muted">{ el.name }</span>
 											</div>
 
@@ -363,7 +371,9 @@ export function Startup() {
 											{/* Last update time */}
 											<div className="flex flex-col items-start">
 												<span className="text-muted">Обновлено</span>
-												<span className="text-primary">{ toLocaleDateTimeString(new Date(Date.parse(el.updatedAtUtc))) }</span>
+												<span className="text-primary">
+													{ toLocaleDateTimeString(new Date(Date.parse(el.updatedAtUtc))) }
+												</span>
 											</div>
 
 											{/* Control buttons */}

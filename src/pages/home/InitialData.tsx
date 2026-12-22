@@ -4,16 +4,15 @@ import { Button } from "@/components/ui/button";
 import { CircleCheck, PenLine, ArrowRight, Database, CircleAlert, X } from "lucide-react";
 import { useState } from "react";
 import { ZodQuantites } from "@/types/zod";
-import { useMockData, useSharedModel } from "../Startup";
+import { useSharedModel } from "../Startup";
 import { useNavigate } from "react-router";
 import { useActiveTab } from "@/components/layout/Sidebar";
 
 export function InitialData() {
+	const data = useSharedModel()
+
 	const nav = useNavigate()
 	const tab = useActiveTab()
-
-	const data = useSharedModel()
-	const currentConcept = data
 
 	const [residentialConstructionArea, setResidentialConstructionArea] =
 		useState<number>(data.quantities.residentialConstructionArea)
@@ -22,9 +21,12 @@ export function InitialData() {
 	const [parkingSonctructionSpaces, setParkingSonctructionArea] =
 		useState<number>(data.quantities.parkingConstructionSpaces)
 
-	data.quantities.residentialConstructionArea = residentialConstructionArea
-	data.quantities.commercialConstructionArea = commercialConstructionArea
-	data.quantities.parkingConstructionSpaces = parkingSonctructionSpaces
+	data.quantities.residentialConstructionArea =
+		Number.isNaN(residentialConstructionArea) ? 0 : residentialConstructionArea
+	data.quantities.commercialConstructionArea =
+		Number.isNaN(commercialConstructionArea) ? 0 : commercialConstructionArea
+	data.quantities.parkingConstructionSpaces =
+		Number.isNaN(parkingSonctructionSpaces) ? 0 : parkingSonctructionSpaces
 
 	const onToParamsButtonClicked = () => {
 		const validation = ZodQuantites.safeParse(data.quantities)
@@ -85,7 +87,7 @@ export function InitialData() {
                 <div className="text-right w-16">Ед.</div>
               </div>
               {
-								Object.entries(currentConcept.quantities)
+								Object.entries(data.quantities)
 									.map(([k, v], i) => {
 										const meta = Object.entries(ZodQuantites.shape).find(([n]) => n === k)![1].meta()!
 
@@ -94,7 +96,7 @@ export function InitialData() {
 												<div>
 													{ meta.Name as string }
 												</div>
-												<div className="text-right">{v}</div>
+												<div className="text-right">{ v }</div>
 												<div className="text-right w-16 text-muted">
 													{ meta.Unit as string }
 												</div>
@@ -121,24 +123,24 @@ export function InitialData() {
             <CardContent className="space-y-6">
 							{
 								[{
-									saleArea: currentConcept.quantities.residentialSaleArea,
-									constructionArea: residentialConstructionArea,
+									saleArea: data.quantities.residentialSaleArea,
+									constructionArea: data.quantities.residentialConstructionArea,
 									setter: setResidentialConstructionArea,
 									title: "Коэффициент для жилья",
 									subTitle: ZodQuantites.shape.residentialConstructionArea.meta()!.Name,
 									unit: ZodQuantites.shape.residentialConstructionArea.meta()!.Unit
 								},
 								{
-									saleArea: currentConcept.quantities.commercialSaleArea,
-									constructionArea: commercialConstructionArea,
+									saleArea: data.quantities.commercialSaleArea,
+									constructionArea: data.quantities.commercialConstructionArea,
 									setter: setCommercialConstructionArea,
 									title: "Коэффициент для коммерции",
 									subTitle: ZodQuantites.shape.commercialConstructionArea.meta()!.Name,
 									unit: ZodQuantites.shape.commercialConstructionArea.meta()!.Unit
 								},
 								{
-									saleArea: currentConcept.quantities.parkingSaleSpaces,
-									constructionArea: parkingSonctructionSpaces,
+									saleArea: data.quantities.parkingSaleSpaces,
+									constructionArea: data.quantities.parkingConstructionSpaces,
 									setter: setParkingSonctructionArea,
 									title: "Коэффициент для парковочных мест",
 									subTitle: ZodQuantites.shape.parkingConstructionSpaces.meta()!.Name,

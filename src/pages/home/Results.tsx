@@ -142,7 +142,7 @@ export function Results() {
 
 					<div className="flex flex-wrap grow justify-between gap-6">
 						{/* Денежный поток Chart */}
-						<div className="flex-1 flex flex-col grow justify-center items-center border rounded-lg border-border">
+						<div className="flex flex-1 flex-col grow justify-center items-center border rounded-lg border-border">
 							<VisXYContainer
 								className="flex-1 w-full axis-primary"
 								padding={ { top: 28, left: 5, right: 0, bottom: 5 } }
@@ -190,7 +190,7 @@ export function Results() {
 						</div>
 
 						{/* Структура затрат */}
-						<div className="flex-1 flex flex-col grow justify-center items-center border rounded-lg border-border">
+						<div className="flex flex-1 flex-col grow justify-center items-center border rounded-lg border-border">
 							<VisSingleContainer
 								className="flex-1 w-full text-primary"
 								data={ Object.entries(results.results.costs)
